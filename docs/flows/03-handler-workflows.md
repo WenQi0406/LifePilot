@@ -1,0 +1,82 @@
+# Flow 03 — Dedicated Handler Workflows
+
+## Principle
+
+五种 Intervention Level 必须进入不同处理链。它们只在输出候选 Change Set 后汇合到确定性校验层。
+
+```mermaid
+flowchart TD
+    A[Intervention Policy Router] --> N[NONE Handler]
+    A --> R[Reminder Handler]
+    A --> S[Simple Task Handler]
+    A --> P[Preparation Planner]
+    A --> W[Workflow Orchestrator]
+    N --> C[Change Set / End]
+    R --> C
+    S --> C
+    P --> C
+    W --> C
+    C --> V[Deterministic Validation]
+```
+
+## NONE Handler
+
+```text
+评估是否值得保存 → Store only / Ignore → 结束
+```
+
+输出不包含 Task 或 Plan。
+
+## Reminder Handler
+
+```text
+区分 event_date 与 task_deadline
+→ 计算提醒时间、时区、提前量和重复规则
+→ 确定 Attention Level
+→ 生成 Reminder Change Set
+```
+
+## Simple Task Handler
+
+```text
+生成单一 Task
+→ 提取 due_at、duration、priority
+→ 应用直接 Hard/Soft Constraint
+→ 生成 Task Change Set
+```
+
+如模型认为需要多个任务，应返回 Router 重新判断，而不是在 Handler 内静默扩张。
+
+## Preparation Planner
+
+```text
+识别准备需求
+→ 生成一个 Plan 与多个 Tasks
+→ 建立 Dependency 与 Constraint
+→ 安排准备时间
+→ 生成 Preparation Change Set
+```
+
+计划围绕一个 Event 或 Commitment，有清晰终点。
+
+## Workflow Orchestrator
+
+```text
+定义 Goal 成功标准
+→ 生成 Plan 和 Milestones
+→ 生成 Tasks 与 Routines
+→ 建立跨阶段 Dependency/Constraint
+→ 定义 Progress、Review Checkpoint、Condition、Monitor Policy
+→ 生成 Workflow Change Set
+```
+
+## Output contracts
+
+| Handler | 必需输出 |
+| --- | --- |
+| NONE | store recommendation 或 ignore reason |
+| Reminder | Reminder、Attention candidate |
+| Simple Task | 单个 Task、直接约束 |
+| Preparation | Plan、Tasks、Dependencies、Constraints |
+| Full Workflow | Plan、Milestones、Tasks、Routines、Monitor policy |
+

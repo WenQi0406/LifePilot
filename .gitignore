@@ -1,0 +1,21 @@
+# 本地开发环境
+.idea/
+.venv/
+venv/
+
+# Python 缓存和检查结果
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 本地环境配置
+.env
+.env.*
+!.env.example
+
+# 旧参考项目
+LifePilot-generated-reference/

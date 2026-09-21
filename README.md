@@ -1,0 +1,67 @@
+# LifePilot V1.1 开工上下文包
+
+**状态：Approved for Technical Design**  
+**版本：1.1**  
+**基线日期：2026-09-04**
+
+## 1. 用途
+
+本目录是 LifePilot 进入技术设计和编码阶段时的权威产品上下文。它把产品设计文档及后续讨论中确认的修正合并为可版本控制、可被新会话读取的 Markdown 文档。
+
+新会话不得只依赖聊天记忆或流程图截图，应先读取本目录指定文件。
+
+## 2. 产品定义
+
+LifePilot 是一个 AI Personal Operations System：将用户用自然语言描述的 Event、Commitment、Goal 和 Routine，转换为相互协调的 Plan、Task、Reminder 和受权限控制的 Action，并在条件变化后安全地重新规划。
+
+核心原则：
+
+1. 理解生活对象，而不是预定义生活场景。
+2. 数据模型保持通用，MVP 能力保持克制。
+3. LLM 负责概率性理解与规划，传统程序负责确定性校验和执行。
+4. Intervention Level 是执行路由，不是展示标签。
+5. AI 不得把所有输入都升级为复杂工作流。
+6. 外部写操作必须通过权限网关。
+7. 旧批准不能自动沿用到参数已经变化的新 Action。
+
+## 3. 文档导航
+
+| 文件 | 作用 |
+| --- | --- |
+| `AGENTS.md` | 所有开发会话必须遵守的规则 |
+| `PLANS.md` | 当前阶段、开发顺序和完成标准 |
+| `docs/product-design-v1.1.md` | 产品目标、能力、边界和需求基线 |
+| `docs/domain-model.md` | LifeObject 及相关实体、状态和关系 |
+| `docs/mvp-scope.md` | V0.1 范围、非目标和验收标准 |
+| `docs/glossary.md` | 中英文术语和严格含义 |
+| `docs/flows/01-input-and-entity-resolution.md` | 输入理解、新建、更新、取消 |
+| `docs/flows/02-intervention-decision.md` | 介入级别完整决策树 |
+| `docs/flows/03-handler-workflows.md` | 五种介入级别的独立处理链 |
+| `docs/flows/04-validation-and-conflict.md` | 依赖、约束、冲突与注意力模型 |
+| `docs/flows/05-permission-and-action.md` | 权限网关及 Action 状态机 |
+| `docs/flows/06-monitor-and-adaptation.md` | 监控、触发、重规划闭环 |
+
+## 4. 新会话启动方式
+
+新会话第一条指令：
+
+```text
+请先完整阅读 AGENTS.md、README.md、PLANS.md，以及 AGENTS.md 中要求的产品文档。
+
+先不要写代码。请复述：
+1. LifePilot 的产品定位和 V0.1 边界；
+2. LifeObject 类型与关系；
+3. Intervention Level 决策及五个 Handler；
+4. Dependency、Constraint、Conflict 校验；
+5. Permission 与 Action 状态机；
+6. Monitor 与 Adaptation 闭环。
+
+指出文档中的未决问题。待理解确认后，再编写 Technical Design。
+```
+
+## 5. 权威性规则
+
+- 本目录文档优先于旧聊天回答、截图和 V1.0 草稿。
+- 流程语义以文档正文和决策表为准，Mermaid 图用于表达关系。
+- 修改核心行为时，代码、测试和对应流程文档必须在同一次变更中更新。
+
