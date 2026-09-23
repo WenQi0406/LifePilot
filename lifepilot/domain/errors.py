@@ -4,3 +4,7 @@ class DomainError(Exception):
 
 class InvalidDateWindowError(DomainError):
     """The end of a date window is not after its start."""
+
+
+class InvalidTitleError(DomainError):
+    """A life object title is empty after trimming whitespace."""
