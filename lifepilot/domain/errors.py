@@ -8,3 +8,7 @@ class InvalidDateWindowError(DomainError):
 
 class InvalidTitleError(DomainError):
     """A life object title is empty after trimming whitespace."""
+
+
+class InvalidTimestampError(DomainError):
+    """A timestamp is missing timezone information."""
