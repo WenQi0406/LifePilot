@@ -1,0 +1,280 @@
+from datetime import UTC, date, datetime, timedelta, timezone
+from uuid import uuid4
+
+import pytest
+
+from lifepilot.domain.date_window import DateWindow
+from lifepilot.domain.errors import (
+    InvalidEventDateError,
+    InvalidTimestampError,
+    InvalidTitleError,
+)
+from lifepilot.domain.event import DatePrecision, Event
+from lifepilot.domain.life_object import LifeObjectStatus
+
+CREATED_AT = datetime(2026, 10, 1, 8, 0, tzinfo=UTC)
+
+
+def make_event(
+    *,
+    precision: DatePrecision = DatePrecision.EXACT,
+    start: datetime | None = None,
+    end: datetime | None = None,
+    window: DateWindow | None = None,
+) -> Event:
+    return Event(
+        date_precision=precision,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        start_time=start,
+        end_time=end,
+        date_window=window,
+    )
+
+
+@pytest.mark.parametrize("duration", [timedelta(0), timedelta(hours=1)])
+def test_exact_event_accepts_ordered_or_equal_times(duration: timedelta) -> None:
+    event = make_event(start=CREATED_AT, end=CREATED_AT + duration)
+
+    assert event.start_time == CREATED_AT
+    assert event.end_time == CREATED_AT + duration
+    assert event.date_window is None
+    assert event.date_precision is DatePrecision.EXACT
+    assert event.status is LifeObjectStatus.DRAFT
+    assert event.version == 1
+
+
+@pytest.mark.parametrize(("start", "end"), [(CREATED_AT, None), (None, CREATED_AT)])
+def test_exact_event_preserves_missing_time(
+    start: datetime | None, end: datetime | None
+) -> None:
+    event = make_event(start=start, end=end)
+
+    assert event.start_time == start
+    assert event.end_time == end
+
+
+def test_exact_event_requires_at_least_one_time() -> None:
+    with pytest.raises(InvalidEventDateError):
+        make_event()
+
+
+def test_exact_event_rejects_reversed_times() -> None:
+    with pytest.raises(InvalidEventDateError):
+        make_event(start=CREATED_AT, end=CREATED_AT - timedelta(seconds=1))
+
+
+@pytest.mark.parametrize("end_hour", [15, 16, 17])
+def test_exact_event_compares_instants_across_timezones(end_hour: int) -> None:
+    # 10:00 at UTC+2 is 08:00 UTC; 15/16/17 at UTC+8 is 07/08/09 UTC.
+    start = datetime(2026, 10, 1, 10, tzinfo=timezone(timedelta(hours=2)))
+    end = datetime(2026, 10, 1, end_hour, tzinfo=timezone(timedelta(hours=8)))
+
+    if end_hour == 15:
+        with pytest.raises(InvalidEventDateError):
+            make_event(start=start, end=end)
+    else:
+        event = make_event(start=start, end=end)
+        assert event.start_time == CREATED_AT
+        assert event.end_time == CREATED_AT + timedelta(hours=end_hour - 16)
+        assert event.start_time is not None
+        assert event.end_time is not None
+        assert event.start_time.tzinfo is UTC
+        assert event.end_time.tzinfo is UTC
+
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        (datetime(2026, 10, 1, 8), None),
+        (None, datetime(2026, 10, 1, 8)),
+    ],
+)
+def test_exact_event_rejects_naive_start_or_end(
+    start: datetime | None, end: datetime | None
+) -> None:
+    with pytest.raises(InvalidTimestampError):
+        make_event(start=start, end=end)
+
+
+def test_exact_event_rejects_date_window() -> None:
+    with pytest.raises(InvalidEventDateError):
+        make_event(
+            start=CREATED_AT,
+            window=DateWindow(date(2026, 10, 1), date(2026, 10, 2)),
+        )
+
+
+@pytest.mark.parametrize(
+    "precision",
+    [
+        DatePrecision.DAY,
+        DatePrecision.WEEK,
+        DatePrecision.MONTH,
+        DatePrecision.SEASON,
+        DatePrecision.UNKNOWN,
+    ],
+)
+@pytest.mark.parametrize(("start", "end"), [(CREATED_AT, None), (None, CREATED_AT)])
+def test_non_exact_event_rejects_either_exact_time(
+    precision: DatePrecision, start: datetime | None, end: datetime | None
+) -> None:
+    with pytest.raises(InvalidEventDateError):
+        make_event(precision=precision, start=start, end=end)
+
+
+def test_unknown_event_rejects_date_window() -> None:
+    with pytest.raises(InvalidEventDateError):
+        make_event(
+            precision=DatePrecision.UNKNOWN,
+            window=DateWindow(date(2026, 10, 1), date(2026, 11, 1)),
+        )
+
+
+@pytest.mark.parametrize(
+    "precision",
+    [DatePrecision.DAY, DatePrecision.WEEK, DatePrecision.MONTH, DatePrecision.SEASON],
+)
+def test_imprecise_event_can_preserve_missing_window(precision: DatePrecision) -> None:
+    event = make_event(precision=precision)
+
+    assert event.date_precision is precision
+    assert event.date_window is None
+    assert event.start_time is None
+    assert event.end_time is None
+
+
+@pytest.mark.parametrize(
+    ("precision", "start_date", "end_date"),
+    [
+        (DatePrecision.DAY, date(2026, 10, 1), date(2026, 10, 2)),
+        (DatePrecision.MONTH, date(2026, 12, 1), date(2027, 1, 1)),
+    ],
+)
+def test_date_window_is_not_converted_into_occupancy_times(
+    precision: DatePrecision, start_date: date, end_date: date
+) -> None:
+    window = DateWindow(start_date, end_date)
+    event = make_event(precision=precision, window=window)
+
+    assert event.date_window == window
+    assert event.start_time is None
+    assert event.end_time is None
+
+
+def test_month_event_preserves_date_window_and_common_fields() -> None:
+    object_id = uuid4()
+    user_id = uuid4()
+    window = DateWindow(date(2026, 11, 1), date(2026, 12, 1))
+    local_time = datetime(2026, 10, 1, 16, 0, tzinfo=timezone(timedelta(hours=8)))
+
+    event = Event(
+        date_precision=DatePrecision.MONTH,
+        object_id=object_id,
+        user_id=user_id,
+        title="  Trip  ",
+        created_at=local_time,
+        date_window=window,
+    )
+
+    assert event.id == object_id
+    assert event.user_id == user_id
+    assert event.title == "Trip"
+    assert event.status is LifeObjectStatus.DRAFT
+    assert event.version == 1
+    assert event.created_at == CREATED_AT
+    assert event.updated_at == CREATED_AT
+    assert event.created_at.tzinfo is UTC
+    assert event.updated_at.tzinfo is UTC
+    assert event.date_precision is DatePrecision.MONTH
+    assert event.date_window == window
+
+
+def test_unknown_event_does_not_invent_date_window() -> None:
+    event = Event(
+        date_precision=DatePrecision.UNKNOWN,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Trip",
+        created_at=CREATED_AT,
+    )
+
+    assert event.date_precision is DatePrecision.UNKNOWN
+    assert event.date_window is None
+
+
+@pytest.mark.parametrize("title", ["", "   ", "\t\n"])
+def test_event_rejects_blank_title(title: str) -> None:
+    with pytest.raises(InvalidTitleError):
+        Event(
+            date_precision=DatePrecision.UNKNOWN,
+            object_id=uuid4(),
+            user_id=uuid4(),
+            title=title,
+            created_at=CREATED_AT,
+        )
+
+
+def test_event_rejects_timestamp_without_timezone() -> None:
+    with pytest.raises(InvalidTimestampError):
+        Event(
+            date_precision=DatePrecision.UNKNOWN,
+            object_id=uuid4(),
+            user_id=uuid4(),
+            title="Trip",
+            created_at=datetime(2026, 10, 1, 8, 0),
+        )
+
+
+@pytest.mark.parametrize(
+    ("attribute", "replacement"),
+    [
+        ("date_precision", DatePrecision.UNKNOWN),
+        ("date_window", None),
+        ("start_time", CREATED_AT),
+        ("end_time", CREATED_AT),
+    ],
+)
+def test_event_date_properties_reject_direct_assignment(
+    attribute: str, replacement: object
+) -> None:
+    window = DateWindow(date(2026, 11, 1), date(2026, 12, 1))
+    event = Event(
+        date_precision=DatePrecision.MONTH,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Trip",
+        created_at=CREATED_AT,
+        date_window=window,
+    )
+
+    with pytest.raises(AttributeError):
+        setattr(event, attribute, replacement)
+
+    assert event.date_precision is DatePrecision.MONTH
+    assert event.date_window == window
+    assert event.start_time is None
+    assert event.end_time is None
+
+
+def test_event_rename_preserves_date_information() -> None:
+    window = DateWindow(date(2026, 11, 1), date(2026, 12, 1))
+    event = Event(
+        date_precision=DatePrecision.MONTH,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Trip",
+        created_at=CREATED_AT,
+        date_window=window,
+    )
+    updated_at = CREATED_AT + timedelta(hours=1)
+
+    event.rename("  Family trip  ", updated_at=updated_at)
+
+    assert event.title == "Family trip"
+    assert event.updated_at == updated_at
+    assert event.created_at == CREATED_AT
+    assert event.date_precision is DatePrecision.MONTH
+    assert event.date_window == window

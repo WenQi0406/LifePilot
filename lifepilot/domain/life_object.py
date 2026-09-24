@@ -40,7 +40,7 @@ class LifeObject:
     def __init__(
         self,
         *,
-        id: UUID,
+        object_id: UUID,
         user_id: UUID,
         title: str,
         created_at: datetime,
@@ -48,7 +48,7 @@ class LifeObject:
         normalized_title = _validate_title(title)
         normalized_time = _validate_timestamp(created_at)
 
-        self._id = id
+        self._id = object_id
         self._user_id = user_id
         self._title = normalized_title
         self._status = LifeObjectStatus.DRAFT

@@ -15,7 +15,7 @@ def test_life_object_preserves_identity_and_trims_title() -> None:
     user_id = uuid4()
 
     life_object = LifeObject(
-        id=object_id, user_id=user_id, title="  Trip  ", created_at=CREATED_AT
+        object_id=object_id, user_id=user_id, title="  Trip  ", created_at=CREATED_AT
     )
 
     assert life_object.id == object_id
@@ -32,14 +32,16 @@ def test_life_object_preserves_identity_and_trims_title() -> None:
 @pytest.mark.parametrize("title", ["", "   ", "\t\n"])
 def test_life_object_rejects_blank_title(title: str) -> None:
     with pytest.raises(InvalidTitleError, match="Title must not be empty"):
-        LifeObject(id=uuid4(), user_id=uuid4(), title=title, created_at=CREATED_AT)
+        LifeObject(
+            object_id=uuid4(), user_id=uuid4(), title=title, created_at=CREATED_AT
+        )
 
 
 def test_rename_updates_original_object_without_changing_identity() -> None:
     object_id = uuid4()
     user_id = uuid4()
     life_object = LifeObject(
-        id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
+        object_id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
     )
     original = life_object
 
@@ -59,7 +61,7 @@ def test_invalid_rename_preserves_original_values(title: str) -> None:
     object_id = uuid4()
     user_id = uuid4()
     life_object = LifeObject(
-        id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
+        object_id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
     )
 
     with pytest.raises(InvalidTitleError):
@@ -92,7 +94,7 @@ def test_public_properties_reject_direct_assignment(
     object_id = uuid4()
     user_id = uuid4()
     life_object = LifeObject(
-        id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
+        object_id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
     )
 
     with pytest.raises(AttributeError):
@@ -111,7 +113,7 @@ def test_creation_normalizes_timestamp_to_utc() -> None:
     local_time = datetime(2026, 10, 1, 16, 0, tzinfo=timezone(timedelta(hours=8)))
 
     life_object = LifeObject(
-        id=uuid4(), user_id=uuid4(), title="Trip", created_at=local_time
+        object_id=uuid4(), user_id=uuid4(), title="Trip", created_at=local_time
     )
 
     assert life_object.created_at == CREATED_AT
@@ -123,7 +125,7 @@ def test_creation_normalizes_timestamp_to_utc() -> None:
 def test_creation_rejects_timestamp_without_timezone() -> None:
     with pytest.raises(InvalidTimestampError, match="timezone"):
         LifeObject(
-            id=uuid4(),
+            object_id=uuid4(),
             user_id=uuid4(),
             title="Trip",
             created_at=datetime(2026, 10, 1, 8, 0),
@@ -132,7 +134,7 @@ def test_creation_rejects_timestamp_without_timezone() -> None:
 
 def test_rename_normalizes_timestamp_to_utc() -> None:
     life_object = LifeObject(
-        id=uuid4(), user_id=uuid4(), title="Trip", created_at=CREATED_AT
+        object_id=uuid4(), user_id=uuid4(), title="Trip", created_at=CREATED_AT
     )
     local_time = datetime(2026, 10, 1, 17, 0, tzinfo=timezone(timedelta(hours=8)))
 
@@ -147,7 +149,7 @@ def test_invalid_rename_timestamp_preserves_original_values() -> None:
     object_id = uuid4()
     user_id = uuid4()
     life_object = LifeObject(
-        id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
+        object_id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
     )
 
     with pytest.raises(InvalidTimestampError, match="timezone"):

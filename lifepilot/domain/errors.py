@@ -12,3 +12,7 @@ class InvalidTitleError(DomainError):
 
 class InvalidTimestampError(DomainError):
     """A timestamp is missing timezone information."""
+
+
+class InvalidEventDateError(DomainError):
+    """Event date is not valid for this event."""
