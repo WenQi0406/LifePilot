@@ -11,6 +11,7 @@ from lifepilot.domain.errors import (
 )
 from lifepilot.domain.event import DatePrecision, Event
 from lifepilot.domain.life_object import LifeObjectStatus, LifeObjectType
+from lifepilot.domain.object_source import ObjectSource, SourceKind
 
 CREATED_AT = datetime(2026, 10, 1, 8, 0, tzinfo=UTC)
 
@@ -18,6 +19,7 @@ CREATED_AT = datetime(2026, 10, 1, 8, 0, tzinfo=UTC)
 @pytest.mark.parametrize("description", [None, "", "  请提前阅读文档。\n带上笔记。  "])
 def test_description_is_preserved_as_provided(description: str | None) -> None:
     obj = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -31,6 +33,7 @@ def test_description_is_preserved_as_provided(description: str | None) -> None:
 
 def test_description_defaults_to_none() -> None:
     obj = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -43,6 +46,7 @@ def test_description_defaults_to_none() -> None:
 
 def test_description_is_read_only() -> None:
     obj = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -59,6 +63,7 @@ def test_description_is_read_only() -> None:
 
 def test_rename_preserves_description() -> None:
     obj = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -81,6 +86,7 @@ def make_event(
     window: DateWindow | None = None,
 ) -> Event:
     return Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=precision,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -254,6 +260,7 @@ def test_month_event_preserves_date_window_and_common_fields() -> None:
     local_time = datetime(2026, 10, 1, 16, 0, tzinfo=timezone(timedelta(hours=8)))
 
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.MONTH,
         object_id=object_id,
         user_id=user_id,
@@ -277,6 +284,7 @@ def test_month_event_preserves_date_window_and_common_fields() -> None:
 
 def test_unknown_event_does_not_invent_date_window() -> None:
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -292,6 +300,7 @@ def test_unknown_event_does_not_invent_date_window() -> None:
 def test_event_rejects_blank_title(title: str) -> None:
     with pytest.raises(InvalidTitleError):
         Event(
+            source=ObjectSource(kind=SourceKind.USER_INPUT),
             date_precision=DatePrecision.UNKNOWN,
             object_id=uuid4(),
             user_id=uuid4(),
@@ -303,6 +312,7 @@ def test_event_rejects_blank_title(title: str) -> None:
 def test_event_rejects_timestamp_without_timezone() -> None:
     with pytest.raises(InvalidTimestampError):
         Event(
+            source=ObjectSource(kind=SourceKind.USER_INPUT),
             date_precision=DatePrecision.UNKNOWN,
             object_id=uuid4(),
             user_id=uuid4(),
@@ -325,6 +335,7 @@ def test_event_date_properties_reject_direct_assignment(
 ) -> None:
     window = DateWindow(date(2026, 11, 1), date(2026, 12, 1))
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.MONTH,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -345,6 +356,7 @@ def test_event_date_properties_reject_direct_assignment(
 def test_event_rename_preserves_date_information() -> None:
     window = DateWindow(date(2026, 11, 1), date(2026, 12, 1))
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.MONTH,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -365,6 +377,7 @@ def test_event_rename_preserves_date_information() -> None:
 
 def test_event_preserves_location_and_timezone_with_utc_time() -> None:
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.EXACT,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -400,6 +413,7 @@ def test_event_allows_independently_unknown_location_and_timezone(
     location: str | None, timezone_name: str | None
 ) -> None:
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -421,6 +435,7 @@ def test_event_location_and_timezone_are_read_only(
     attribute: str, replacement: str
 ) -> None:
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -439,6 +454,7 @@ def test_event_location_and_timezone_are_read_only(
 
 def test_event_rename_preserves_location_and_timezone() -> None:
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
@@ -460,6 +476,7 @@ def test_named_timezone_does_not_replace_timestamp_timezone(naive_field: str) ->
     naive_time = CREATED_AT.replace(tzinfo=None)
     with pytest.raises(InvalidTimestampError):
         Event(
+            source=ObjectSource(kind=SourceKind.USER_INPUT),
             date_precision=DatePrecision.EXACT,
             object_id=uuid4(),
             user_id=uuid4(),

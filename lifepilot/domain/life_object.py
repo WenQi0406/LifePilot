@@ -1,13 +1,14 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
 from lifepilot.domain.errors import (
     InvalidConfidenceError,
-    InvalidTimestampError,
     InvalidTitleError,
 )
+from lifepilot.domain.object_source import ObjectSource
+from lifepilot.domain.time_utils import normalize_utc_timestamp
 
 
 class LifeObjectStatus(StrEnum):
@@ -38,12 +39,6 @@ def _validate_title(title: str) -> str:
     return normalized_title
 
 
-def _validate_timestamp(timestamp: datetime) -> datetime:
-    if timestamp.utcoffset() is None:
-        raise InvalidTimestampError("Timestamp must include timezone information")
-    return timestamp.astimezone(UTC)
-
-
 def _validate_confidence(confidence: float | None) -> float | None:
     if confidence is None:
         return confidence
@@ -65,6 +60,7 @@ class LifeObject:
     _description: str | None
     _importance: Importance | None
     _confidence: float | None
+    _source: ObjectSource
 
     def __init__(
         self,
@@ -76,9 +72,10 @@ class LifeObject:
         description: str | None = None,
         importance: Importance | None = None,
         confidence: float | None = None,
+        source: ObjectSource,
     ) -> None:
         normalized_title = _validate_title(title)
-        normalized_time = _validate_timestamp(created_at)
+        normalized_time = normalize_utc_timestamp(created_at)
 
         self._id = object_id
         self._user_id = user_id
@@ -90,6 +87,7 @@ class LifeObject:
         self._description = description
         self._importance = importance
         self._confidence = _validate_confidence(confidence)
+        self._source = source
 
     @property
     def id(self) -> UUID:
@@ -131,9 +129,13 @@ class LifeObject:
     def confidence(self) -> float | None:
         return self._confidence
 
+    @property
+    def source(self) -> ObjectSource:
+        return self._source
+
     def rename(self, new_title: str, *, updated_at: datetime) -> None:
         normalized_title = _validate_title(new_title)
-        normalized_time = _validate_timestamp(updated_at)
+        normalized_time = normalize_utc_timestamp(updated_at)
 
         self._title = normalized_title
         self._updated_at = normalized_time

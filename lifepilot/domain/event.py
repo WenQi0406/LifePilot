@@ -1,11 +1,13 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
 from lifepilot.domain.date_window import DateWindow
-from lifepilot.domain.errors import InvalidEventDateError, InvalidTimestampError
+from lifepilot.domain.errors import InvalidEventDateError
 from lifepilot.domain.life_object import Importance, LifeObject, LifeObjectType
+from lifepilot.domain.object_source import ObjectSource
+from lifepilot.domain.time_utils import normalize_utc_timestamp
 
 
 class DatePrecision(StrEnum):
@@ -15,12 +17,6 @@ class DatePrecision(StrEnum):
     MONTH = "month"
     SEASON = "season"
     UNKNOWN = "unknown"
-
-
-def _validate_timestamp(timestamp: datetime) -> datetime:
-    if timestamp.utcoffset() is None:
-        raise InvalidTimestampError("Timestamp must include timezone information")
-    return timestamp.astimezone(UTC)
 
 
 @dataclass(init=False, eq=False)
@@ -48,6 +44,7 @@ class Event(LifeObject):
         description: str | None = None,
         importance: Importance | None = None,
         confidence: float | None = None,
+        source: ObjectSource,
     ) -> None:
         super().__init__(
             object_id=object_id,
@@ -57,13 +54,14 @@ class Event(LifeObject):
             description=description,
             importance=importance,
             confidence=confidence,
+            source=source,
         )
         # 先检查时区并统一为 UTC，缺失的时间保持 None。
         normalized_start_time = (
-            _validate_timestamp(start_time) if start_time is not None else None
+            normalize_utc_timestamp(start_time) if start_time is not None else None
         )
         normalized_end_time = (
-            _validate_timestamp(end_time) if end_time is not None else None
+            normalize_utc_timestamp(end_time) if end_time is not None else None
         )
 
         # 准确时间与模糊日期范围使用不同的表示方式。

@@ -5,6 +5,7 @@ import pytest
 
 from lifepilot.domain.errors import InvalidTimestampError, InvalidTitleError
 from lifepilot.domain.life_object import LifeObject, LifeObjectStatus
+from lifepilot.domain.object_source import ObjectSource, SourceKind
 
 CREATED_AT = datetime(2026, 10, 1, 8, 0, tzinfo=UTC)
 
@@ -12,6 +13,7 @@ CREATED_AT = datetime(2026, 10, 1, 8, 0, tzinfo=UTC)
 @pytest.mark.parametrize("description", [None, "", "  请提前阅读文档。\n带上笔记。  "])
 def test_description_is_preserved_as_provided(description: str | None) -> None:
     obj = LifeObject(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         object_id=uuid4(),
         user_id=uuid4(),
         title="Meeting",
@@ -24,6 +26,7 @@ def test_description_is_preserved_as_provided(description: str | None) -> None:
 
 def test_description_defaults_to_none() -> None:
     obj = LifeObject(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         object_id=uuid4(),
         user_id=uuid4(),
         title="Meeting",
@@ -35,6 +38,7 @@ def test_description_defaults_to_none() -> None:
 
 def test_description_is_read_only() -> None:
     obj = LifeObject(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         object_id=uuid4(),
         user_id=uuid4(),
         title="Meeting",
@@ -50,6 +54,7 @@ def test_description_is_read_only() -> None:
 
 def test_rename_preserves_description() -> None:
     obj = LifeObject(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         object_id=uuid4(),
         user_id=uuid4(),
         title="Meeting",
@@ -71,7 +76,11 @@ def test_life_object_preserves_identity_and_trims_title() -> None:
     user_id = uuid4()
 
     life_object = LifeObject(
-        object_id=object_id, user_id=user_id, title="  Trip  ", created_at=CREATED_AT
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        object_id=object_id,
+        user_id=user_id,
+        title="  Trip  ",
+        created_at=CREATED_AT,
     )
 
     assert life_object.id == object_id
@@ -89,7 +98,11 @@ def test_life_object_preserves_identity_and_trims_title() -> None:
 def test_life_object_rejects_blank_title(title: str) -> None:
     with pytest.raises(InvalidTitleError, match="Title must not be empty"):
         LifeObject(
-            object_id=uuid4(), user_id=uuid4(), title=title, created_at=CREATED_AT
+            source=ObjectSource(kind=SourceKind.USER_INPUT),
+            object_id=uuid4(),
+            user_id=uuid4(),
+            title=title,
+            created_at=CREATED_AT,
         )
 
 
@@ -97,7 +110,11 @@ def test_rename_updates_original_object_without_changing_identity() -> None:
     object_id = uuid4()
     user_id = uuid4()
     life_object = LifeObject(
-        object_id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        object_id=object_id,
+        user_id=user_id,
+        title="Trip",
+        created_at=CREATED_AT,
     )
     original = life_object
 
@@ -117,7 +134,11 @@ def test_invalid_rename_preserves_original_values(title: str) -> None:
     object_id = uuid4()
     user_id = uuid4()
     life_object = LifeObject(
-        object_id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        object_id=object_id,
+        user_id=user_id,
+        title="Trip",
+        created_at=CREATED_AT,
     )
 
     with pytest.raises(InvalidTitleError):
@@ -150,7 +171,11 @@ def test_public_properties_reject_direct_assignment(
     object_id = uuid4()
     user_id = uuid4()
     life_object = LifeObject(
-        object_id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        object_id=object_id,
+        user_id=user_id,
+        title="Trip",
+        created_at=CREATED_AT,
     )
 
     with pytest.raises(AttributeError):
@@ -169,7 +194,11 @@ def test_creation_normalizes_timestamp_to_utc() -> None:
     local_time = datetime(2026, 10, 1, 16, 0, tzinfo=timezone(timedelta(hours=8)))
 
     life_object = LifeObject(
-        object_id=uuid4(), user_id=uuid4(), title="Trip", created_at=local_time
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Trip",
+        created_at=local_time,
     )
 
     assert life_object.created_at == CREATED_AT
@@ -181,6 +210,7 @@ def test_creation_normalizes_timestamp_to_utc() -> None:
 def test_creation_rejects_timestamp_without_timezone() -> None:
     with pytest.raises(InvalidTimestampError, match="timezone"):
         LifeObject(
+            source=ObjectSource(kind=SourceKind.USER_INPUT),
             object_id=uuid4(),
             user_id=uuid4(),
             title="Trip",
@@ -190,7 +220,11 @@ def test_creation_rejects_timestamp_without_timezone() -> None:
 
 def test_rename_normalizes_timestamp_to_utc() -> None:
     life_object = LifeObject(
-        object_id=uuid4(), user_id=uuid4(), title="Trip", created_at=CREATED_AT
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Trip",
+        created_at=CREATED_AT,
     )
     local_time = datetime(2026, 10, 1, 17, 0, tzinfo=timezone(timedelta(hours=8)))
 
@@ -205,7 +239,11 @@ def test_invalid_rename_timestamp_preserves_original_values() -> None:
     object_id = uuid4()
     user_id = uuid4()
     life_object = LifeObject(
-        object_id=object_id, user_id=user_id, title="Trip", created_at=CREATED_AT
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        object_id=object_id,
+        user_id=user_id,
+        title="Trip",
+        created_at=CREATED_AT,
     )
 
     with pytest.raises(InvalidTimestampError, match="timezone"):

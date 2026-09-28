@@ -7,6 +7,7 @@ import pytest
 from lifepilot.domain.errors import InvalidConfidenceError
 from lifepilot.domain.event import DatePrecision, Event
 from lifepilot.domain.life_object import Importance, LifeObject, LifeObjectStatus
+from lifepilot.domain.object_source import ObjectSource, SourceKind
 
 CREATED_AT = datetime(2026, 10, 1, 8, tzinfo=UTC)
 MetadataFactory = Callable[[Importance | None, float | None], LifeObject]
@@ -17,6 +18,7 @@ def make_object(request: pytest.FixtureRequest) -> MetadataFactory:
     def create(importance: Importance | None, confidence: float | None) -> LifeObject:
         if request.param == "event":
             return Event(
+                source=ObjectSource(kind=SourceKind.USER_INPUT),
                 date_precision=DatePrecision.UNKNOWN,
                 object_id=uuid4(),
                 user_id=uuid4(),
@@ -26,6 +28,7 @@ def make_object(request: pytest.FixtureRequest) -> MetadataFactory:
                 confidence=confidence,
             )
         return LifeObject(
+            source=ObjectSource(kind=SourceKind.USER_INPUT),
             object_id=uuid4(),
             user_id=uuid4(),
             title="Meeting",
@@ -95,9 +98,14 @@ def test_rename_preserves_metadata(make_object: MetadataFactory) -> None:
 
 def test_omitted_metadata_defaults_to_none() -> None:
     base = LifeObject(
-        object_id=uuid4(), user_id=uuid4(), title="Meeting", created_at=CREATED_AT
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
     )
     event = Event(
+        source=ObjectSource(kind=SourceKind.USER_INPUT),
         date_precision=DatePrecision.UNKNOWN,
         object_id=uuid4(),
         user_id=uuid4(),
