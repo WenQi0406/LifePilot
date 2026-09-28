@@ -7,6 +7,62 @@ from lifepilot.domain.errors import InvalidTimestampError, InvalidTitleError
 from lifepilot.domain.life_object import LifeObject, LifeObjectStatus
 
 CREATED_AT = datetime(2026, 10, 1, 8, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("description", [None, "", "  请提前阅读文档。\n带上笔记。  "])
+def test_description_is_preserved_as_provided(description: str | None) -> None:
+    obj = LifeObject(
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        description=description,
+    )
+
+    assert obj.description == description
+
+
+def test_description_defaults_to_none() -> None:
+    obj = LifeObject(
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+    )
+
+    assert obj.description is None
+
+
+def test_description_is_read_only() -> None:
+    obj = LifeObject(
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        description="Original notes",
+    )
+
+    with pytest.raises(AttributeError):
+        setattr(obj, "description", "Replacement notes")
+
+    assert obj.description == "Original notes"
+
+
+def test_rename_preserves_description() -> None:
+    obj = LifeObject(
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        description="Original notes",
+    )
+
+    obj.rename("Team meeting", updated_at=CREATED_AT + timedelta(hours=1))
+
+    assert obj.title == "Team meeting"
+    assert obj.description == "Original notes"
+
+
 UPDATED_AT = datetime(2026, 10, 1, 9, 0, tzinfo=UTC)
 
 

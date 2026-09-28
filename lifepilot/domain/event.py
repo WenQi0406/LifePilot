@@ -5,7 +5,7 @@ from uuid import UUID
 
 from lifepilot.domain.date_window import DateWindow
 from lifepilot.domain.errors import InvalidEventDateError, InvalidTimestampError
-from lifepilot.domain.life_object import LifeObject
+from lifepilot.domain.life_object import Importance, LifeObject, LifeObjectType
 
 
 class DatePrecision(StrEnum):
@@ -29,6 +29,8 @@ class Event(LifeObject):
     _date_window: DateWindow | None
     _start_time: datetime | None
     _end_time: datetime | None
+    _location: str | None
+    _timezone: str | None
 
     def __init__(
         self,
@@ -41,9 +43,20 @@ class Event(LifeObject):
         date_window: DateWindow | None = None,
         start_time: datetime | None = None,
         end_time: datetime | None = None,
+        location: str | None = None,
+        timezone: str | None = None,
+        description: str | None = None,
+        importance: Importance | None = None,
+        confidence: float | None = None,
     ) -> None:
         super().__init__(
-            object_id=object_id, user_id=user_id, title=title, created_at=created_at
+            object_id=object_id,
+            user_id=user_id,
+            title=title,
+            created_at=created_at,
+            description=description,
+            importance=importance,
+            confidence=confidence,
         )
         # 先检查时区并统一为 UTC，缺失的时间保持 None。
         normalized_start_time = (
@@ -85,6 +98,8 @@ class Event(LifeObject):
         self._date_window = date_window
         self._start_time = normalized_start_time
         self._end_time = normalized_end_time
+        self._location = location
+        self._timezone = timezone
 
     @property
     def date_precision(self) -> DatePrecision:
@@ -101,3 +116,15 @@ class Event(LifeObject):
     @property
     def end_time(self) -> datetime | None:
         return self._end_time
+
+    @property
+    def location(self) -> str | None:
+        return self._location
+
+    @property
+    def timezone(self) -> str | None:
+        return self._timezone
+
+    @property
+    def type(self) -> LifeObjectType:
+        return LifeObjectType.EVENT

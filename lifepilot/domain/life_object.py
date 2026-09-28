@@ -3,7 +3,11 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from uuid import UUID
 
-from lifepilot.domain.errors import InvalidTimestampError, InvalidTitleError
+from lifepilot.domain.errors import (
+    InvalidConfidenceError,
+    InvalidTimestampError,
+    InvalidTitleError,
+)
 
 
 class LifeObjectStatus(StrEnum):
@@ -12,6 +16,19 @@ class LifeObjectStatus(StrEnum):
     COMPLETED = "completed"
     CANCELLED = "cancelled"
     ARCHIVED = "archived"
+
+
+class LifeObjectType(StrEnum):
+    EVENT = "event"
+    COMMITMENT = "commitment"
+    GOAL = "goal"
+    ROUTINE = "routine"
+
+
+class Importance(StrEnum):
+    LOW = "low"
+    NORMAL = "normal"
+    HIGH = "high"
 
 
 def _validate_title(title: str) -> str:
@@ -27,6 +44,15 @@ def _validate_timestamp(timestamp: datetime) -> datetime:
     return timestamp.astimezone(UTC)
 
 
+def _validate_confidence(confidence: float | None) -> float | None:
+    if confidence is None:
+        return confidence
+
+    if not 0 <= confidence <= 1:
+        raise InvalidConfidenceError("Confidence must be between 0 and 1")
+    return confidence
+
+
 @dataclass(init=False, eq=False)
 class LifeObject:
     _id: UUID
@@ -36,6 +62,9 @@ class LifeObject:
     _created_at: datetime
     _updated_at: datetime
     _version: int
+    _description: str | None
+    _importance: Importance | None
+    _confidence: float | None
 
     def __init__(
         self,
@@ -44,6 +73,9 @@ class LifeObject:
         user_id: UUID,
         title: str,
         created_at: datetime,
+        description: str | None = None,
+        importance: Importance | None = None,
+        confidence: float | None = None,
     ) -> None:
         normalized_title = _validate_title(title)
         normalized_time = _validate_timestamp(created_at)
@@ -55,6 +87,9 @@ class LifeObject:
         self._created_at = normalized_time
         self._updated_at = normalized_time
         self._version = 1
+        self._description = description
+        self._importance = importance
+        self._confidence = _validate_confidence(confidence)
 
     @property
     def id(self) -> UUID:
@@ -83,6 +118,18 @@ class LifeObject:
     @property
     def version(self) -> int:
         return self._version
+
+    @property
+    def description(self) -> str | None:
+        return self._description
+
+    @property
+    def importance(self) -> Importance | None:
+        return self._importance
+
+    @property
+    def confidence(self) -> float | None:
+        return self._confidence
 
     def rename(self, new_title: str, *, updated_at: datetime) -> None:
         normalized_title = _validate_title(new_title)

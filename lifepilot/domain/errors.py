@@ -16,3 +16,7 @@ class InvalidTimestampError(DomainError):
 
 class InvalidEventDateError(DomainError):
     """Event date is not valid for this event."""
+
+
+class InvalidConfidenceError(DomainError):
+    """Confidence value is not valid for this event."""

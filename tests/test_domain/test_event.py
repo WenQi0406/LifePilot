@@ -10,9 +10,67 @@ from lifepilot.domain.errors import (
     InvalidTitleError,
 )
 from lifepilot.domain.event import DatePrecision, Event
-from lifepilot.domain.life_object import LifeObjectStatus
+from lifepilot.domain.life_object import LifeObjectStatus, LifeObjectType
 
 CREATED_AT = datetime(2026, 10, 1, 8, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("description", [None, "", "  请提前阅读文档。\n带上笔记。  "])
+def test_description_is_preserved_as_provided(description: str | None) -> None:
+    obj = Event(
+        date_precision=DatePrecision.UNKNOWN,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        description=description,
+    )
+
+    assert obj.description == description
+
+
+def test_description_defaults_to_none() -> None:
+    obj = Event(
+        date_precision=DatePrecision.UNKNOWN,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+    )
+
+    assert obj.description is None
+
+
+def test_description_is_read_only() -> None:
+    obj = Event(
+        date_precision=DatePrecision.UNKNOWN,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        description="Original notes",
+    )
+
+    with pytest.raises(AttributeError):
+        setattr(obj, "description", "Replacement notes")
+
+    assert obj.description == "Original notes"
+
+
+def test_rename_preserves_description() -> None:
+    obj = Event(
+        date_precision=DatePrecision.UNKNOWN,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        description="Original notes",
+    )
+
+    obj.rename("Team meeting", updated_at=CREATED_AT + timedelta(hours=1))
+
+    assert obj.title == "Team meeting"
+    assert obj.description == "Original notes"
 
 
 def make_event(
@@ -32,6 +90,31 @@ def make_event(
         end_time=end,
         date_window=window,
     )
+
+
+def test_event_has_fixed_type_without_constructor_argument() -> None:
+    event = make_event(precision=DatePrecision.UNKNOWN)
+
+    assert event.type is LifeObjectType.EVENT
+    assert event.type.value == "event"
+
+
+def test_event_rename_preserves_type() -> None:
+    event = make_event(start=CREATED_AT)
+
+    event.rename("Team meeting", updated_at=CREATED_AT + timedelta(hours=1))
+
+    assert event.title == "Team meeting"
+    assert event.type is LifeObjectType.EVENT
+
+
+def test_event_type_rejects_direct_assignment() -> None:
+    event = make_event(precision=DatePrecision.UNKNOWN)
+
+    with pytest.raises(AttributeError):
+        setattr(event, "type", LifeObjectType.GOAL)
+
+    assert event.type is LifeObjectType.EVENT
 
 
 @pytest.mark.parametrize("duration", [timedelta(0), timedelta(hours=1)])
@@ -278,3 +361,111 @@ def test_event_rename_preserves_date_information() -> None:
     assert event.created_at == CREATED_AT
     assert event.date_precision is DatePrecision.MONTH
     assert event.date_window == window
+
+
+def test_event_preserves_location_and_timezone_with_utc_time() -> None:
+    event = Event(
+        date_precision=DatePrecision.EXACT,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        start_time=datetime(2026, 10, 2, 10, tzinfo=timezone(timedelta(hours=8))),
+        location="会议室 A",
+        timezone="Asia/Shanghai",
+    )
+
+    assert event.location == "会议室 A"
+    assert event.timezone == "Asia/Shanghai"
+    assert event.start_time == datetime(2026, 10, 2, 2, tzinfo=UTC)
+    assert event.start_time is not None
+    assert event.start_time.tzinfo is UTC
+
+
+def test_event_defaults_location_and_timezone_to_none() -> None:
+    # An offset on the timestamp must not be used to guess a named timezone.
+    event = make_event(
+        start=datetime(2026, 10, 2, 10, tzinfo=timezone(timedelta(hours=8)))
+    )
+
+    assert event.location is None
+    assert event.timezone is None
+
+
+@pytest.mark.parametrize(
+    ("location", "timezone_name"),
+    [(None, None), ("会议室 A", None), (None, "Asia/Shanghai")],
+)
+def test_event_allows_independently_unknown_location_and_timezone(
+    location: str | None, timezone_name: str | None
+) -> None:
+    event = Event(
+        date_precision=DatePrecision.UNKNOWN,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        location=location,
+        timezone=timezone_name,
+    )
+
+    assert event.location == location
+    assert event.timezone == timezone_name
+
+
+@pytest.mark.parametrize(
+    ("attribute", "replacement"),
+    [("location", "会议室 B"), ("timezone", "Europe/London")],
+)
+def test_event_location_and_timezone_are_read_only(
+    attribute: str, replacement: str
+) -> None:
+    event = Event(
+        date_precision=DatePrecision.UNKNOWN,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        location="会议室 A",
+        timezone="Asia/Shanghai",
+    )
+
+    with pytest.raises(AttributeError):
+        setattr(event, attribute, replacement)
+
+    assert event.location == "会议室 A"
+    assert event.timezone == "Asia/Shanghai"
+
+
+def test_event_rename_preserves_location_and_timezone() -> None:
+    event = Event(
+        date_precision=DatePrecision.UNKNOWN,
+        object_id=uuid4(),
+        user_id=uuid4(),
+        title="Meeting",
+        created_at=CREATED_AT,
+        location="会议室 A",
+        timezone="Asia/Shanghai",
+    )
+
+    event.rename("Team meeting", updated_at=CREATED_AT + timedelta(hours=1))
+
+    assert event.title == "Team meeting"
+    assert event.location == "会议室 A"
+    assert event.timezone == "Asia/Shanghai"
+
+
+@pytest.mark.parametrize("naive_field", ["created_at", "start_time", "end_time"])
+def test_named_timezone_does_not_replace_timestamp_timezone(naive_field: str) -> None:
+    naive_time = CREATED_AT.replace(tzinfo=None)
+    with pytest.raises(InvalidTimestampError):
+        Event(
+            date_precision=DatePrecision.EXACT,
+            object_id=uuid4(),
+            user_id=uuid4(),
+            title="Meeting",
+            created_at=naive_time if naive_field == "created_at" else CREATED_AT,
+            start_time=naive_time if naive_field == "start_time" else CREATED_AT,
+            end_time=naive_time if naive_field == "end_time" else CREATED_AT,
+            timezone="Asia/Shanghai",
+        )
