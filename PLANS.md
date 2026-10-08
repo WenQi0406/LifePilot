@@ -9,9 +9,9 @@
 | Decision Flows | 已定义，待转为服务与状态机 |
 | Technical Design | 部分已确认，按开发切片继续细化；时间表达存在待评审缺口 |
 | Repository Scaffold | 已有四层目录、health 接口、测试与静态检查；数据库及迁移尚未接入 |
-| V0.1 Implementation | 进行中：领域基础对象；尚未形成业务 API 完整链路 |
+| V0.1 Implementation | 进行中：领域基础对象及 Event 最小 API 数据视图；尚未形成业务 API 完整链路 |
 
-状态更新：2026-09-28。详细能力边界、延期项与验收条件见 [实现状态与待办](docs/implementation-status.md)。
+状态更新：2026-10-08。详细能力边界、延期项与验收条件见 [实现状态与待办](docs/implementation-status.md)。
 
 ## 增量开发约定
 
@@ -108,4 +108,3 @@
 - 复杂多 Agent。
 - 完整 MCP。
 - 移动端。
-
