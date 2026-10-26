@@ -24,6 +24,7 @@
 | Event 最小 API 数据视图 | 已验收：EventView 显式输出 id、type、title、description、status；UUID 与枚举可转为 JSON；test_event_schema.py | 仅为数据视图和转换函数；未实现创建端点、请求 schema、持久化、正式接纳结果或完整 Event 响应契约 |
 | LifeObject Repository Port | 已验收：application 使用 Protocol 声明按用户读取、加入新对象和按预期版本保存；最小 Fake 通过 mypy 结构类型检查和调用测试；test_life_object_repository.py | 只有接口约定；未实现重复 ID、版本冲突、存储异常、数据库读写、提交或回滚行为 |
 | Unit of Work Port | 已验收：application 使用同步 Protocol 声明 Repository 入口、上下文管理、显式提交、回滚及用户排期锁；Fake 验证提交、未提交退出回滚、异常回滚并传播；test_unit_of_work.py | 只有接口和测试替身；未实现 Session、资源释放、数据库锁、提交故障转换或结果不确定恢复 |
+| LifeObject 持久化版本推进 | 已验收：新对象从版本 1 开始；数据库原子更新成功后可将内存版本严格推进一次；非法版本不修改对象；test_life_object_version.py | 尚未实现数据库 Repository、原子版本条件、冲突错误转换、提交失败处理和重新读取校验 |
 
 公共时间处理已统一到 `lifepilot/domain/time_utils.py` 的 `normalize_utc_timestamp`；LifeObject 创建、改名及 Event 起止时间共同使用它。此次重构不改变产品规则。`test_time_utils.py` 覆盖无有效时区拒绝、UTC 与微秒保留、正负偏移跨年转换和重复标准化；不实现时区名称解析或自然语言日期处理。
 
@@ -34,6 +35,8 @@
 截至 LifeObject Repository Port 切片的验收记录：全量 157 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。Protocol 验证接口形状，不保证具体仓库的事务、权限、并发或错误处理行为。
 
 截至 Unit of Work Port 切片的验收记录：全量 160 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。测试中的回滚行为属于 Fake 的契约示例，真实数据库实现仍须单独验证。
+
+截至 LifeObject 持久化版本推进切片的验收记录：全量 167 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。测试只证明内存对象严格按 N 到 N+1 推进，数据库原子更新与并发冲突保护仍须由后续 Repository 集成测试验证。
 
 ## 时间语义与当前边界
 

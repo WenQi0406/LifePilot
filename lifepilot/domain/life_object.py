@@ -6,6 +6,7 @@ from uuid import UUID
 from lifepilot.domain.errors import (
     InvalidConfidenceError,
     InvalidTitleError,
+    InvalidVersionError,
 )
 from lifepilot.domain.object_source import ObjectSource
 from lifepilot.domain.time_utils import normalize_utc_timestamp
@@ -128,6 +129,14 @@ class LifeObject:
     @property
     def confidence(self) -> float | None:
         return self._confidence
+
+    # 记录 Repository 原子更新成功后得到的下一个持久化版本。
+    def record_persisted_version(self, new_version: int) -> None:
+        if new_version != self._version + 1:
+            raise InvalidVersionError(
+                "Persisted version must increment the current version by exactly one"
+            )
+        self._version = new_version
 
     @property
     def source(self) -> ObjectSource:

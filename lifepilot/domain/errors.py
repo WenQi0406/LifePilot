@@ -20,3 +20,7 @@ class InvalidEventDateError(DomainError):
 
 class InvalidConfidenceError(DomainError):
     """Confidence value is not valid for this event."""
+
+
+class InvalidVersionError(DomainError):
+    """A persisted version does not immediately follow the current version."""

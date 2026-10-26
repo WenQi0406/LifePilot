@@ -48,6 +48,10 @@ draft, active, completed, cancelled, archived
 
 对象本身与关联计划只有在能够独立成立、各自通过适用校验时，才允许作为独立变更单元处理。必须共同成立的修改仍一起校验和提交，不得从同一不可分割 Change Set 中任意保存一部分。
 
+### Version semantics
+
+新建 LifeObject 的 `version` 从 1 开始。领域字段修改本身不推进版本；Repository 使用读取时的版本执行数据库原子更新，更新成功后再通知领域对象把内存版本从 N 连续推进到 N+1。不得跳号、倒退或重复记录同一版本。若事务最终提交失败，当前 Unit of Work 中已经改动的对象不得继续使用，下一次处理须从数据库重新读取。
+
 ## 3. Subtypes
 
 ### Event
