@@ -22,7 +22,7 @@
 | Event 准确时间 | 已验收：拒绝无时区 datetime、统一 UTC、结束不得早于开始、相等允许、允许仅有一个端点；test_event.py | 不生成默认时长，不检测其他活动的冲突 |
 | 日期窗口与基本组合 | 部分实现：DateWindow 结束晚于开始；exact 至少一个准确时刻且不带窗口；非 exact 不带准确时刻；unknown 不带窗口；test_date_window.py、test_event.py | 精度与窗口形状匹配未实现；不能声称已覆盖完整日期语义 |
 | Event 最小 API 数据视图 | 已验收：EventView 显式输出 id、type、title、description、status；UUID 与枚举可转为 JSON；test_event_schema.py | 仅为数据视图和转换函数；未实现创建端点、请求 schema、持久化、正式接纳结果或完整 Event 响应契约 |
-| LifeObject Repository Port | 已验收：application 使用 Protocol 声明按用户读取、加入新对象和按预期版本保存；最小 Fake 通过 mypy 结构类型检查和调用测试；test_life_object_repository.py | 只有接口约定；未实现重复 ID、版本冲突、存储异常、数据库读写、提交或回滚行为 |
+| LifeObject Repository Port | 已验收：application 使用 Protocol 声明按用户读取、加入新对象和按预期版本保存；内存 Fake 验证正常保存与版本推进、全局重复 ID、目标不存在、旧版本及重复旧请求；test_life_object_repository.py | 只有接口和测试替身；未实现数据库原子更新、真实并发、存储异常转换、提交或回滚行为 |
 | Unit of Work Port | 已验收：application 使用同步 Protocol 声明 Repository 入口、上下文管理、显式提交、回滚及用户排期锁；Fake 验证提交、未提交退出回滚、异常回滚并传播；test_unit_of_work.py | 只有接口和测试替身；未实现 Session、资源释放、数据库锁、提交故障转换或结果不确定恢复 |
 | LifeObject 持久化版本推进 | 已验收：新对象从版本 1 开始；数据库原子更新成功后可将内存版本严格推进一次；非法版本不修改对象；test_life_object_version.py | 尚未实现数据库 Repository、原子版本条件、冲突错误转换、提交失败处理和重新读取校验 |
 | application 存储错误契约 | 已验收：统一基类区分重复对象、写目标不存在、版本冲突、存储不可用和未知存储故障；对象与预期版本上下文可供 application 处理；test_storage_errors.py | 尚未实现 SQLAlchemy 错误识别与转换、异常链日志、HTTP 映射和提交结果不确定恢复 |
@@ -40,6 +40,8 @@
 截至 LifeObject 持久化版本推进切片的验收记录：全量 167 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。测试只证明内存对象严格按 N 到 N+1 推进，数据库原子更新与并发冲突保护仍须由后续 Repository 集成测试验证。
 
 截至 application 存储错误契约切片的验收记录：全量 172 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。当前验证稳定的异常分类、已知上下文和安全消息，不表示具体数据库故障已经能够正确识别或转换。
+
+截至 Fake LifeObject Repository 行为切片的验收记录：全量 175 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。Fake 用内存中的独立版本记录固定 Port 语义，不表示 PostgreSQL 原子更新、隔离或并发竞争已经得到验证。
 
 ## 时间语义与当前边界
 
