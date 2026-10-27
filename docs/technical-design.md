@@ -125,6 +125,8 @@ title 的长度、其他共同字段与 Event 专属请求字段仍待设计。d
 
 application 使用 `Clock` Protocol 获取系统当前时间，infrastructure 的 `SystemClock` 通过 `datetime.now(UTC)` 提供真实实现。测试可以提供固定时间且无需继承具体基类。该接口只提供可信的当前 UTC 时间，不解析用户日期表达、不转换用户本地时区，也不替代领域层对带时区时间的最终检查。
 
+application 使用 `IdGenerator` Protocol 获取新建内部对象的 UUID，infrastructure 的 `Uuid4Generator` 使用标准 UUID v4。测试可以提供固定 UUID，使创建结果可重复断言。对象 ID 由系统生成，不从创建请求读取；它标识业务对象，不替代第 6.6 节用于识别请求重试的幂等键。
+
 ### 2.6 创建与候选持久化边界：已确认
 
 本节依据本次用户批准同步澄清的领域模型、输入与校验流程和 MVP 验收标准。

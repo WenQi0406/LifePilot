@@ -27,6 +27,7 @@
 | LifeObject 持久化版本推进 | 已验收：新对象从版本 1 开始；数据库原子更新成功后可将内存版本严格推进一次；非法版本不修改对象；test_life_object_version.py | 尚未实现数据库 Repository、原子版本条件、冲突错误转换、提交失败处理和重新读取校验 |
 | application 存储错误契约 | 已验收：统一基类区分重复对象、写目标不存在、版本冲突、存储不可用和未知存储故障；对象与预期版本上下文可供 application 处理；test_storage_errors.py | 尚未实现 SQLAlchemy 错误识别与转换、异常链日志、HTTP 映射和提交结果不确定恢复 |
 | Clock Port 与系统实现 | 已验收：application 通过 Protocol 获取当前时间，infrastructure 返回带时区 UTC，测试可使用结构兼容的固定时钟；test_clock.py | 尚未接入具体 application 用例；不负责自然语言日期、用户时区转换或 Scheduler |
+| ID Generator Port 与 UUID v4 实现 | 已验收：application 通过 Protocol 获取内部对象 ID，infrastructure 生成不同的 UUID v4，测试可注入固定 UUID；test_id_generator.py | 尚未接入具体创建用例；对象 ID 不等同于幂等键，也不负责数据库唯一约束处理 |
 
 公共时间处理已统一到 `lifepilot/domain/time_utils.py` 的 `normalize_utc_timestamp`；LifeObject 创建、改名及 Event 起止时间共同使用它。此次重构不改变产品规则。`test_time_utils.py` 覆盖无有效时区拒绝、UTC 与微秒保留、正负偏移跨年转换和重复标准化；不实现时区名称解析或自然语言日期处理。
 
@@ -47,6 +48,8 @@
 截至 LifeObject `draft → active` 状态转换切片的验收记录：全量 178 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。领域测试证明转换本身及失败原子性，不表示 application 已经完成接纳判断或正式保存流程。
 
 截至 Clock Port 与系统实现切片的验收记录：全量 180 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。测试证明真实实现返回当前 UTC 时间、固定测试实现符合接口，不表示用户日期和时区处理已经完成。
+
+截至 ID Generator Port 与 UUID v4 实现切片的验收记录：全量 182 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。测试证明真实实现生成 UUID v4、固定测试实现符合接口，不表示幂等或数据库唯一约束已经完成。
 
 ## 时间语义与当前边界
 
