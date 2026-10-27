@@ -22,5 +22,9 @@ class InvalidConfidenceError(DomainError):
     """Confidence value is not valid for this event."""
 
 
+class InvalidLifeObjectStatusTransitionError(DomainError):
+    """LifeObject current status does not allow the requested transition."""
+
+
 class InvalidVersionError(DomainError):
     """A persisted version does not immediately follow the current version."""

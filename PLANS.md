@@ -5,13 +5,13 @@
 | 项目 | 状态 |
 | --- | --- |
 | Product Design V1.1 | 已冻结，可进入技术设计 |
-| Domain Model | LifeObject、Event、DateWindow、ObjectSource 部分实现；其他实体、状态转换和数据库映射未完成 |
+| Domain Model | LifeObject、Event、DateWindow、ObjectSource 及 draft→active 转换部分实现；其他实体、状态转换和数据库映射未完成 |
 | Decision Flows | 已定义，待转为服务与状态机 |
 | Technical Design | 部分已确认，按开发切片继续细化；时间表达存在待评审缺口 |
 | Repository Scaffold | 已有四层目录、health 接口、测试与静态检查；数据库及迁移尚未接入 |
-| V0.1 Implementation | 进行中：领域基础对象、Event 最小 API 数据视图、Repository 与 Unit of Work Port、LifeObject 内存版本推进、application 存储错误契约；尚未实现数据库仓库、真实事务和业务 API 完整链路 |
+| V0.1 Implementation | 进行中：领域基础对象、draft→active、Event 最小 API 数据视图、Repository 与 Unit of Work Port、LifeObject 内存版本推进、application 存储错误契约；尚未实现数据库仓库、真实事务和业务 API 完整链路 |
 
-状态更新：2026-10-26。详细能力边界、延期项与验收条件见 [实现状态与待办](docs/implementation-status.md)。
+状态更新：2026-10-27。详细能力边界、延期项与验收条件见 [实现状态与待办](docs/implementation-status.md)。
 
 ## 增量开发约定
 

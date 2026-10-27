@@ -1,6 +1,6 @@
 # 实现状态与待办
 
-更新时间：2026-10-26。本文记录交付状态，不替代产品基线、领域模型或 MVP 验收标准。
+更新时间：2026-10-27。本文记录交付状态，不替代产品基线、领域模型或 MVP 验收标准。
 
 ## 状态含义
 
@@ -16,7 +16,7 @@
 | 范围 | 状态与证据 | 限制 |
 | --- | --- | --- |
 | health API、四层目录、pytest／Ruff／mypy | 基础切片已验收；tests/test_health.py | 尚无业务 API 完整请求链路 |
-| LifeObject 公共字段 | 已验收：UUID、标题、说明、重要程度、置信度、来源、初始 draft、UTC 时间和版本；test_life_object.py、test_life_object_metadata.py、test_life_object_source.py | 仅支持当前构造、读取和改名；未完成状态转换、数据库重建和并发版本控制 |
+| LifeObject 公共字段与接纳状态 | 已验收：UUID、标题、说明、重要程度、置信度、来源、初始 draft、UTC 时间、版本及严格的 draft→active 转换；test_life_object.py、test_life_object_metadata.py、test_life_object_source.py、test_life_object_status.py | 支持当前构造、读取、改名和首次激活；未实现其他状态转换、application 接纳编排、数据库重建和真实并发版本控制 |
 | ObjectSource | 已验收：两种来源、可选输入 UUID、冻结字段、作为必填参数接入父类和 Event；test_object_source.py、test_life_object_source.py | application 的可信来源提供与输入记录持久化尚未实现 |
 | Event 基础字段 | 已验收：固定类型、地点、时区名称、继承公共字段；test_event.py | 时区名称合法性校验尚未实现；类型标注不等于运行时输入校验 |
 | Event 准确时间 | 已验收：拒绝无时区 datetime、统一 UTC、结束不得早于开始、相等允许、允许仅有一个端点；test_event.py | 不生成默认时长，不检测其他活动的冲突 |
@@ -42,6 +42,8 @@
 截至 application 存储错误契约切片的验收记录：全量 172 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。当前验证稳定的异常分类、已知上下文和安全消息，不表示具体数据库故障已经能够正确识别或转换。
 
 截至 Fake LifeObject Repository 行为切片的验收记录：全量 175 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。Fake 用内存中的独立版本记录固定 Port 语义，不表示 PostgreSQL 原子更新、隔离或并发竞争已经得到验证。
+
+截至 LifeObject `draft → active` 状态转换切片的验收记录：全量 178 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。领域测试证明转换本身及失败原子性，不表示 application 已经完成接纳判断或正式保存流程。
 
 ## 时间语义与当前边界
 

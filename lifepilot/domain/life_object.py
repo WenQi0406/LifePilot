@@ -5,6 +5,7 @@ from uuid import UUID
 
 from lifepilot.domain.errors import (
     InvalidConfidenceError,
+    InvalidLifeObjectStatusTransitionError,
     InvalidTitleError,
     InvalidVersionError,
 )
@@ -129,6 +130,19 @@ class LifeObject:
     @property
     def confidence(self) -> float | None:
         return self._confidence
+
+    # 在对象通过接纳检查后，将它从草稿状态转为正式活动状态。
+    def activate(self, *, updated_at: datetime) -> None:
+        if self._status is not LifeObjectStatus.DRAFT:
+            raise InvalidLifeObjectStatusTransitionError(
+                f"Cannot transition LifeObject from {self._status.value} "
+                f"to {LifeObjectStatus.ACTIVE.value}"
+            )
+
+        normalized_time = normalize_utc_timestamp(updated_at)
+
+        self._status = LifeObjectStatus.ACTIVE
+        self._updated_at = normalized_time
 
     # 记录 Repository 原子更新成功后得到的下一个持久化版本。
     def record_persisted_version(self, new_version: int) -> None:
