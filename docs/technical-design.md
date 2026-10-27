@@ -129,7 +129,7 @@ application 使用 `Clock` Protocol 获取系统当前时间，infrastructure �
 
 application 使用 `IdGenerator` Protocol 获取新建内部对象的 UUID，infrastructure 的 `Uuid4Generator` 使用标准 UUID v4。测试可以提供固定 UUID，使创建结果可重复断言。对象 ID 由系统生成，不从创建请求读取；它标识业务对象，不替代第 6.6 节用于识别请求重试的幂等键。
 
-当前 application 已提供最小 `build_draft_event` 候选组装函数：接收可信身份上下文中的 `user_id` 和已通过 API 类型检查的 `title`，通过 `Clock`、`IdGenerator` 取得系统时间与内部 ID，再交给 domain 构造 `DatePrecision.UNKNOWN` 的 Event。返回值固定保持 draft，且不会保存、激活或调用外部服务。该函数只是正式输入流程内部可复用的候选准备步骤；完整创建链路仍不得绕过对象识别、Intervention Router、对应 Handler 和后续确定性校验。
+当前 application 已提供最小 `build_draft_event` 候选组装函数：接收可信身份上下文中的 `user_id`、可选 `input_record_id` 和已通过 API 类型检查的 `title`，通过 `Clock`、`IdGenerator` 取得系统时间与内部 ID，再交给 domain 构造 `DatePrecision.UNKNOWN` 的 Event。`input_record_id` 只关联来源记录，不复制用户正文；没有已持久化的输入记录时保持 None。返回值固定保持 draft，且不会保存、激活或调用外部服务。该函数只是正式输入流程内部可复用的候选准备步骤；完整创建链路仍不得绕过对象识别、Intervention Router、对应 Handler 和后续确定性校验。
 
 ### 2.6 创建与候选持久化边界：已确认
 

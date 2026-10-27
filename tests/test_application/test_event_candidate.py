@@ -12,6 +12,7 @@ from lifepilot.domain.object_source import SourceKind
 
 OBJECT_ID = UUID("c5a24f6b-cccd-42f4-b83f-c648b0269a1c")
 USER_ID = UUID("6c04265a-1107-4076-9e5f-a69fc6764b1f")
+INPUT_RECORD_ID = UUID("d3349437-746b-4d60-b2d8-14f19851e7ca")
 CREATED_AT = datetime(2026, 10, 27, 8, 30, tzinfo=UTC)
 
 
@@ -56,6 +57,21 @@ def test_build_draft_event_uses_trusted_context_and_system_values() -> None:
     assert event.date_window is None
     assert event.source.kind is SourceKind.USER_INPUT
     assert event.source.input_record_id is None
+
+
+# 验证可信输入记录编号会随候选来源保存，而不会改变来源类型。
+def test_build_draft_event_preserves_input_record_id() -> None:
+    event = build_draft_event(
+        title="Dentist appointment",
+        user_id=USER_ID,
+        clock=FixedClock(CREATED_AT),
+        id_generator=FixedIdGenerator(OBJECT_ID),
+        input_record_id=INPUT_RECORD_ID,
+    )
+
+    assert event.source.kind is SourceKind.USER_INPUT
+    assert event.source.input_record_id == INPUT_RECORD_ID
+    assert event.status is LifeObjectStatus.DRAFT
 
 
 # 验证 application 不会绕过领域层的标题规则。

@@ -11,8 +11,9 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 - 记录日期：2026-10-27
 - 正式工作目录：`D:\Projects\LifePilot`
 - 正式分支：`main`
+- 最近已确认并推送的仓库提交：`029fdba Add durable development handoff`
 - 最近已确认并推送的业务切片：`7f38875 Build draft Event candidates`
-- 最近全量验证：195 个测试通过；Ruff、Ruff 格式和 mypy 通过
+- 最近全量验证：196 个测试通过；Ruff、Ruff 格式和 mypy 通过
 - 已知第三方警告：FastAPI／Starlette TestClient 相关的 2 条弃用警告
 - 保留文件：根目录 `test.py` 是未跟踪的个人临时文件，不修改、不检查、不提交
 
@@ -30,19 +31,19 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 
 ## 当前小节
 
-正在建立不依赖聊天历史的会话恢复机制。本小节只新增或修改开发协作文档，不改变产品规则和业务代码。
+正在为 Draft Event 候选补充可选输入记录 ID 的来源追踪。本小节只把 application 收到的可信 `input_record_id` 写入 `ObjectSource`，不创建或持久化输入记录。
 
 当前小节完成后应满足：
 
-1. `AGENTS.md` 要求新会话或压缩后的会话读取本文件。
-2. `README.md` 提供适用于当前实现阶段的恢复指令。
-3. `PLANS.md` 要求每个开发切片同步维护本文件。
-4. 全量测试和静态检查通过。
-5. 用户确认后再提交并推送。
+1. 提供输入记录 ID 时，候选来源原样保留该 ID。
+2. 不提供时继续保留 None。
+3. Event 仍保持 draft 和 unknown 日期精度。
+4. 不接入 API、数据库、Router 或 Handler。
+5. 全量测试和静态检查通过，用户确认后再提交并推送。
 
 ## 下一实现步骤
 
-下一段业务实现尚未开始。完成并推送本次文档切片后，应先根据 `PLANS.md`、`docs/implementation-status.md` 和 `docs/technical-design.md` 选择一个 15～30 分钟的小步骤，再说明范围和验收条件。不得根据缺失的聊天内容猜测已经开始了某项实现。
+下一段业务实现尚未开始。完成并推送本次来源追踪切片后，应先根据 `PLANS.md`、`docs/implementation-status.md` 和 `docs/technical-design.md` 选择一个 15～30 分钟的小步骤，再说明范围和验收条件。不得根据缺失的聊天内容猜测已经开始了某项实现。
 
 ## 会话恢复步骤
 

@@ -13,6 +13,7 @@ def build_draft_event(
     user_id: UUID,
     clock: Clock,
     id_generator: IdGenerator,
+    input_record_id: UUID | None = None,
 ) -> Event:
     return Event(
         date_precision=DatePrecision.UNKNOWN,
@@ -20,5 +21,8 @@ def build_draft_event(
         user_id=user_id,
         title=title,
         created_at=clock.now(),
-        source=ObjectSource(kind=SourceKind.USER_INPUT),
+        source=ObjectSource(
+            kind=SourceKind.USER_INPUT,
+            input_record_id=input_record_id,
+        ),
     )
