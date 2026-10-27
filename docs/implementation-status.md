@@ -22,6 +22,7 @@
 | Event 准确时间 | 已验收：拒绝无时区 datetime、统一 UTC、结束不得早于开始、相等允许、允许仅有一个端点；test_event.py | 不生成默认时长，不检测其他活动的冲突 |
 | 日期窗口与基本组合 | 部分实现：DateWindow 结束晚于开始；exact 至少一个准确时刻且不带窗口；非 exact 不带准确时刻；unknown 不带窗口；test_date_window.py、test_event.py | 精度与窗口形状匹配未实现；不能声称已覆盖完整日期语义 |
 | Event 最小 API schema | 已验收：EventCreateRequest 当前只接受严格字符串 title 并拒绝额外字段；EventView 显式输出 id、type、title、description、status；test_event_schema.py | 请求字段只是已确认的最小切片；未实现日期等完整请求字段、创建端点、持久化、正式接纳结果或完整 Event 响应契约 |
+| Event 草稿候选组装 | 已验收：application 使用可信 user_id、Clock 和 IdGenerator 构造 DatePrecision.UNKNOWN 的内存 Event；保留 domain 标题和 UTC 时间检查；test_event_candidate.py | 只准备 draft，不激活、不持久化、不调用外部服务；未实现对象识别、Router、Handler、接纳校验或正式创建端点 |
 | LifeObject Repository Port | 已验收：application 使用 Protocol 声明按用户读取、加入新对象和按预期版本保存；内存 Fake 验证正常保存与版本推进、全局重复 ID、目标不存在、旧版本及重复旧请求；test_life_object_repository.py | 只有接口和测试替身；未实现数据库原子更新、真实并发、存储异常转换、提交或回滚行为 |
 | Unit of Work Port | 已验收：application 使用同步 Protocol 声明 Repository 入口、上下文管理、显式提交、回滚及用户排期锁；Fake 验证提交、未提交退出回滚、异常回滚并传播；test_unit_of_work.py | 只有接口和测试替身；未实现 Session、资源释放、数据库锁、提交故障转换或结果不确定恢复 |
 | LifeObject 持久化版本推进 | 已验收：新对象从版本 1 开始；数据库原子更新成功后可将内存版本严格推进一次；非法版本不修改对象；test_life_object_version.py | 尚未实现数据库 Repository、原子版本条件、冲突错误转换、提交失败处理和重新读取校验 |
@@ -52,6 +53,8 @@
 截至 ID Generator Port 与 UUID v4 实现切片的验收记录：全量 182 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。测试证明真实实现生成 UUID v4、固定测试实现符合接口，不表示幂等或数据库唯一约束已经完成。
 
 截至 Event 最小创建请求 schema 切片的验收记录：全量 192 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。当前只验证 title、严格类型与额外字段拒绝，不表示完整 Event 请求契约或创建端点已经完成。
+
+截至 Event 草稿候选组装切片的验收记录：全量 195 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。测试证明 application 能注入固定时间和 UUID、构造 unknown 精度的 draft Event，并保留领域拒绝规则；不表示候选已接纳、保存，或正式创建流程已经完成。
 
 ## 时间语义与当前边界
 
