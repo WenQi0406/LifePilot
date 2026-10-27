@@ -1,10 +1,16 @@
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from lifepilot.domain.event import Event
 from lifepilot.domain.life_object import LifeObjectStatus
+
+
+class EventCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    title: str
 
 
 class EventView(BaseModel):
