@@ -2,15 +2,28 @@
 
 ## Required reading
 
-在修改任何领域、规划、权限或监控代码前，必须先读取：
+开始或恢复开发会话时，必须先读取：
 
 1. `README.md`
-2. `docs/product-design-v1.1.md`
-3. `docs/domain-model.md`
-4. `docs/mvp-scope.md`
+2. `PLANS.md`
+3. `docs/development-handoff.md`
+4. `docs/implementation-status.md`
+
+在修改任何领域、规划、权限或监控代码前，还必须读取：
+
+1. `docs/product-design-v1.1.md`
+2. `docs/domain-model.md`
+3. `docs/mvp-scope.md`
+4. `docs/technical-design.md`
 5. 与当前任务对应的 `docs/flows/*.md`
 
 开始编码前，先用简短文字确认将实现的流程和明确不实现的内容。
+
+## Session recovery
+
+新会话、长会话压缩或聊天历史缺失后，不得只依赖聊天记忆继续编码。先按 `docs/development-handoff.md` 的恢复步骤读取文档并执行 Git 检查，再向用户报告最后提交、已完成能力、未提交内容、验证状态和下一步。
+
+Git 状态与交接快照不一致时，以 Git 中可验证的提交和差异为准，并在继续前报告冲突。每个小步骤都要同步维护交接快照；该快照只记录开发现场，不得覆盖产品设计和技术设计。
 
 ## Architectural rules
 
@@ -57,4 +70,3 @@
 2. `docs/domain-model.md` 中的字段或状态；
 3. `docs/mvp-scope.md` 中的范围或验收标准；
 4. 相应自动化测试。
-

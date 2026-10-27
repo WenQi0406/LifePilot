@@ -1,0 +1,63 @@
+# LifePilot Development Handoff
+
+## 用途与权威边界
+
+本文件是会话恢复用的短快照，记录最近开发现场、验证结果和下一步。它不定义产品行为，也不能覆盖 `docs/product-design-v1.1.md`、`docs/domain-model.md`、`docs/mvp-scope.md`、`docs/flows/*.md` 或 `docs/technical-design.md`。
+
+Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `git status --short --branch` 和 `git log -3 --oneline`，不能只相信本文件中的提交号。
+
+## 当前开发现场
+
+- 记录日期：2026-10-27
+- 正式工作目录：`D:\Projects\LifePilot`
+- 正式分支：`main`
+- 最近已确认并推送的业务切片：`7f38875 Build draft Event candidates`
+- 最近全量验证：195 个测试通过；Ruff、Ruff 格式和 mypy 通过
+- 已知第三方警告：FastAPI／Starlette TestClient 相关的 2 条弃用警告
+- 保留文件：根目录 `test.py` 是未跟踪的个人临时文件，不修改、不检查、不提交
+
+此前失败的 Codex 会话分叉留下 `C:\Users\Wen Qi\.codex\worktrees\4fd6\LifePilot`。它处于 detached HEAD，指向 `7f38875`，没有正式代码改动。未经用户明确要求，不清理该工作树。
+
+## 最近完成的实现
+
+1. `EventCreateRequest` 当前只接受严格字符串 `title`，并拒绝额外字段。
+2. application 的 `build_draft_event` 使用可信 `user_id`、`Clock` 和 `IdGenerator` 构造内存中的 Event。
+3. 候选 Event 使用 `DatePrecision.UNKNOWN`，保持 `DRAFT`、版本 1，不激活、不持久化、不调用外部服务。
+4. domain 继续负责标题去空白、空标题拒绝和带时区 UTC 时间检查。
+5. 正式创建链路仍不得绕过对象识别、Intervention Router、对应 Handler 和确定性校验。
+
+详细能力与未实现范围见 `docs/implementation-status.md`。
+
+## 当前小节
+
+正在建立不依赖聊天历史的会话恢复机制。本小节只新增或修改开发协作文档，不改变产品规则和业务代码。
+
+当前小节完成后应满足：
+
+1. `AGENTS.md` 要求新会话或压缩后的会话读取本文件。
+2. `README.md` 提供适用于当前实现阶段的恢复指令。
+3. `PLANS.md` 要求每个开发切片同步维护本文件。
+4. 全量测试和静态检查通过。
+5. 用户确认后再提交并推送。
+
+## 下一实现步骤
+
+下一段业务实现尚未开始。完成并推送本次文档切片后，应先根据 `PLANS.md`、`docs/implementation-status.md` 和 `docs/technical-design.md` 选择一个 15～30 分钟的小步骤，再说明范围和验收条件。不得根据缺失的聊天内容猜测已经开始了某项实现。
+
+## 会话恢复步骤
+
+1. 确认当前目录是 `D:\Projects\LifePilot`。
+2. 读取 `AGENTS.md`、`README.md`、`PLANS.md` 和本文件。
+3. 读取 `docs/implementation-status.md`、`docs/technical-design.md` 及当前任务对应的产品和流程文档。
+4. 执行 `git status --short --branch` 和 `git log -3 --oneline`。
+5. 检查本文件记录与 Git 是否一致；Git 有未提交修改时先阅读差异，不能覆盖或删除。
+6. 用简短文字向用户报告：最后提交、已完成能力、未提交内容、验证状态和下一步。
+7. 出现文档、代码或 Git 状态冲突时停止编码并报告。
+
+## 维护规则
+
+- 每个小步骤开始时更新“当前小节”和“下一实现步骤”。
+- 测试完成后更新最近验证结果和明确限制。
+- 用户确认并推送后，下一次修改本文件时更新最近已确认的业务切片。
+- 只保留恢复工作所需的近期信息；更早历史交给 Git 和 `docs/implementation-status.md`。
+- 不在本文件记录 Token、凭据、敏感正文或只存在于个人环境的秘密信息。

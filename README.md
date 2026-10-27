@@ -4,7 +4,7 @@
 **版本：1.1**  
 **基线日期：2026-09-04**
 
-**实现进度（2026-09-28）：** 已进入增量开发，当前完成部分领域基础对象和 health 接口，尚未完成 V0.1。以上状态表示产品基线获准进入技术设计，不表示实现完成。当前能力和延期项见 [实现状态与待办](docs/implementation-status.md)。
+**实现进度（2026-10-27）：** 已进入增量开发，当前完成部分领域基础对象、Event 最小 API schema、草稿候选组装及 application 基础 Port，尚未完成 V0.1。以上状态表示产品基线获准进入技术设计，不表示实现完成。最近开发现场见 [开发交接快照](docs/development-handoff.md)，完整能力和延期项见 [实现状态与待办](docs/implementation-status.md)。
 
 ## 1. 用途
 
@@ -32,6 +32,8 @@ LifePilot 是一个 AI Personal Operations System：将用户用自然语言描�
 | --- | --- |
 | `AGENTS.md` | 所有开发会话必须遵守的规则 |
 | `PLANS.md` | 当前阶段、开发顺序和完成标准 |
+| `docs/development-handoff.md` | 最近开发现场、验证结果、下一步和会话恢复步骤 |
+| `docs/implementation-status.md` | 已实现能力、限制、延期项和验收记录 |
 | `docs/product-design-v1.1.md` | 产品目标、能力、边界和需求基线 |
 | `docs/domain-model.md` | LifeObject 及相关实体、状态和关系 |
 | `docs/mvp-scope.md` | V0.1 范围、非目标和验收标准 |
@@ -48,17 +50,14 @@ LifePilot 是一个 AI Personal Operations System：将用户用自然语言描�
 新会话第一条指令：
 
 ```text
-请先完整阅读 AGENTS.md、README.md、PLANS.md，以及 AGENTS.md 中要求的产品文档。
+请恢复 LifePilot V0.1 的当前开发现场。
 
-先不要写代码。请复述：
-1. LifePilot 的产品定位和 V0.1 边界；
-2. LifeObject 类型与关系；
-3. Intervention Level 决策及五个 Handler；
-4. Dependency、Constraint、Conflict 校验；
-5. Permission 与 Action 状态机；
-6. Monitor 与 Adaptation 闭环。
+先读取 AGENTS.md、README.md、PLANS.md、docs/development-handoff.md、
+docs/implementation-status.md、docs/technical-design.md，以及当前任务对应的产品和流程文档。
 
-指出文档中的未决问题。待理解确认后，再编写 Technical Design。
+再执行 git status --short --branch 和 git log -3 --oneline。
+先不要写代码。请报告最后提交、已完成能力、未提交内容、验证状态、明确未实现内容和建议的下一个小步骤。
+若文档与 Git 状态冲突，立即停止并报告，不得根据聊天记忆猜测。
 ```
 
 ## 5. 权威性规则
@@ -66,4 +65,3 @@ LifePilot 是一个 AI Personal Operations System：将用户用自然语言描�
 - 本目录文档优先于旧聊天回答、截图和 V1.0 草稿。
 - 流程语义以文档正文和决策表为准，Mermaid 图用于表达关系。
 - 修改核心行为时，代码、测试和对应流程文档必须在同一次变更中更新。
-
