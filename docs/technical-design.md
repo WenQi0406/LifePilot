@@ -791,6 +791,10 @@ Handler 结果允许区分“候选已生成”“需要澄清”“需要重新
 
 后续测试需覆盖五级路由与固定映射、明确提醒不升级为 Plan、单步任务默认仅一个 Task、信息不足澄清、重新路由、NONE 忽略与保存分支、输出越界拒绝，以及缺少 Handler 的配置错误。当前未实现或运行这些测试。
 
+Alpha 0 当前已实现最小 `InterventionRoutingResult`，包含 `level`、非空 `reason` 和 0～1 之间的有限 `confidence`。`route_alpha0_event` 只接受对象识别为 `NEW` 的 draft Event，并按确定性产品策略返回 `NONE` 和置信度 1.0；重复、待澄清或已 active 对象被拒绝，不能绕过前置流程。
+
+该结果只服务首条 Event Inbox 链路，不是完整 `InterventionDecision` 持久化结构，也没有实现四维评估、LLM 判断、其他级别路由、Registry 或 Handler。置信度 1.0 表示固定策略判断确定，不表示 Event 内容、日期或用户输入本身完全确定。
+
 ### 6.9 Plan 与 PlanVersion 的采用时点：已确认
 
 Plan 是同一计划的固定身份，PlanVersion 是某次正式采用的方案，current_version_id 指向当前正式采用的版本。候选先单独保存，确定采用后才创建正式 PlanVersion，不为每次模型尝试提前分配正式版本。

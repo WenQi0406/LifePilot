@@ -62,3 +62,6 @@ flowchart TD
 }
 ```
 
+## Alpha 0 implementation boundary
+
+当前 Alpha 0 只对已由对象识别确认 `NEW` 的 draft Event 使用确定性固定路由，输出 `NONE`、解释原因和置信度 1.0。`DUPLICATE`、`NEEDS_CLARIFICATION` 或已 active 的对象不得进入该路由。该最小结果不替代完整 `InterventionDecision`、四维评估、LLM 结构化判断或后续其他四级路由。

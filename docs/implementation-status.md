@@ -17,10 +17,10 @@
 - 当前阶段：从工程与领域基础建设转入首条端到端业务链路。
 - 当前发布目标：Alpha 0 — Event Inbox，验收进度 0 / 10。
 - V0.1 产品验收：`docs/mvp-scope.md` 的 27 条标准中，当前 0 条完成端到端验收；已有单元测试覆盖其中部分底层规则。
-- 当前工作区自动化结果：214 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 207 个测试。
+- 当前工作区自动化结果：225 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 214 个测试。
 - 粗略估算：工程与领域基础约 20%～25%，用户可见能力约 5%～10%。该估算只用于规划，不替代可运行增量和验收证据。
 
-当前最小步骤已实现 Alpha 0 保守 Event Resolver、通过检查并获用户验收。下一小步定义固定 NONE 路由的可解释结果，再继续 Handler、校验、事务保存和查询。
+当前最小步骤已实现 Alpha 0 固定 NONE 路由结果、通过检查并获用户验收。下一小步定义 NONE Handler 的保存建议和忽略结果，再继续校验、事务保存和查询。
 
 ## 当前可用能力
 
@@ -43,6 +43,7 @@
 | InterventionLevel 固定类型 | 已验收：五个 `StrEnum` 成员具有稳定的小写字符串值；test_intervention.py | 只定义路由结果类型；未实现 InterventionDecision、评分、Router、Registry、Handler 或 API schema，提交状态以 Git 为准 |
 | Alpha 0 对象识别结果契约 | 已验收：`NEW`、`DUPLICATE`、`NEEDS_CLARIFICATION`、解释原因和可选匹配对象 ID；结果组合不变量由 test_entity_resolution.py 覆盖 | 未实现 Repository 查询、用户隔离、可信输入记录匹配、标题潜在匹配、语义匹配、合并、澄清响应或业务编排，提交状态以 Git 为准 |
 | Alpha 0 保守 Event Resolver | 已验收：通过 `EventMatchFinder` Port 显式按用户查询；可信输入记录匹配优先，同标题仅澄清，多候选不乱选，故障不伪装为新建；test_event_entity_resolver.py | 只有 Port、决策函数和 Fake；未实现真实 Repository、数据库唯一性、澄清响应、合并、语义匹配或正式业务编排，提交状态以 Git 为准 |
+| Alpha 0 固定 NONE 路由 | 已验收：只接受 `NEW` draft Event，返回固定 NONE、解释原因和合法置信度；重复、待澄清和 active 对象被拒绝；test_intervention_router.py | 只服务 Alpha 0；未实现完整 InterventionDecision、四维评估、LLM 路由、其他级别、Registry 或 Handler，提交状态以 Git 为准 |
 
 公共时间处理已统一到 `lifepilot/domain/time_utils.py` 的 `normalize_utc_timestamp`；LifeObject 创建、改名及 Event 起止时间共同使用它。此次重构不改变产品规则。`test_time_utils.py` 覆盖无有效时区拒绝、UTC 与微秒保留、正负偏移跨年转换和重复标准化；不实现时区名称解析或自然语言日期处理。
 
@@ -77,6 +78,8 @@
 截至 Alpha 0 对象识别结果契约的验收记录：新增 9 个聚焦测试，全量 207 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试只证明三种结果、解释原因和匹配对象组合约束，不表示 Resolver 算法、数据库查询或对象合并已经实现。
 
 截至 Alpha 0 保守 Event Resolver 的验收记录：新增 7 个聚焦测试，全量 214 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明 Port 调用携带可信用户、匹配优先级、同标题澄清、多候选和故障传播，不表示真实数据库查询或正式创建链路已经完成。
+
+截至 Alpha 0 固定 NONE 路由的验收记录：新增 11 个聚焦测试，全量 225 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明 NEW/draft 前置条件、固定 NONE 结果、原因与置信度边界，不表示完整 Router、Registry 或 Handler 已实现。
 
 ## 时间语义与当前边界
 
