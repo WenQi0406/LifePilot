@@ -17,10 +17,10 @@
 - 当前阶段：从工程与领域基础建设转入首条端到端业务链路。
 - 当前发布目标：Alpha 0 — Event Inbox，验收进度 0 / 10。
 - V0.1 产品验收：`docs/mvp-scope.md` 的 27 条标准中，当前 0 条完成端到端验收；已有单元测试覆盖其中部分底层规则。
-- 当前工作区自动化结果：198 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线仍为 196 个测试。
+- 当前工作区自动化结果：207 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 198 个测试。
 - 粗略估算：工程与领域基础约 20%～25%，用户可见能力约 5%～10%。该估算只用于规划，不替代可运行增量和验收证据。
 
-当前最小步骤的 `InterventionLevel` 五个固定值已实现、通过检查并获用户验收；提交状态以 Git 为准。完成收尾后按 Alpha 0 验收清单拆分 15～30 分钟的小步骤，优先贯通一个最小 Event 的输入、对象识别、NONE 路由、校验、事务保存和查询。
+当前最小步骤已实现 Alpha 0 对象识别结果契约、通过检查并获用户验收。下一小步在该契约上实现保守 Resolver，再继续 NONE 路由、Handler、校验、事务保存和查询。
 
 ## 当前可用能力
 
@@ -41,6 +41,7 @@
 | Clock Port 与系统实现 | 已验收：application 通过 Protocol 获取当前时间，infrastructure 返回带时区 UTC，测试可使用结构兼容的固定时钟；test_clock.py | 尚未接入具体 application 用例；不负责自然语言日期、用户时区转换或 Scheduler |
 | ID Generator Port 与 UUID v4 实现 | 已验收：application 通过 Protocol 获取内部对象 ID，infrastructure 生成不同的 UUID v4，测试可注入固定 UUID；test_id_generator.py | 尚未接入具体创建用例；对象 ID 不等同于幂等键，也不负责数据库唯一约束处理 |
 | InterventionLevel 固定类型 | 已验收：五个 `StrEnum` 成员具有稳定的小写字符串值；test_intervention.py | 只定义路由结果类型；未实现 InterventionDecision、评分、Router、Registry、Handler 或 API schema，提交状态以 Git 为准 |
+| Alpha 0 对象识别结果契约 | 已验收：`NEW`、`DUPLICATE`、`NEEDS_CLARIFICATION`、解释原因和可选匹配对象 ID；结果组合不变量由 test_entity_resolution.py 覆盖 | 未实现 Repository 查询、用户隔离、可信输入记录匹配、标题潜在匹配、语义匹配、合并、澄清响应或业务编排，提交状态以 Git 为准 |
 
 公共时间处理已统一到 `lifepilot/domain/time_utils.py` 的 `normalize_utc_timestamp`；LifeObject 创建、改名及 Event 起止时间共同使用它。此次重构不改变产品规则。`test_time_utils.py` 覆盖无有效时区拒绝、UTC 与微秒保留、正负偏移跨年转换和重复标准化；不实现时区名称解析或自然语言日期处理。
 
@@ -71,6 +72,8 @@
 截至 Event 候选来源引用切片的验收记录：全量 196 个测试通过，Ruff、格式、mypy 和差异空白检查通过；仍有两条第三方依赖弃用警告。测试证明 application 能把可信的可选输入记录 ID 写入 ObjectSource，缺失时继续保留 None；不表示输入记录本身已经持久化或验证存在。
 
 截至 `InterventionLevel` 切片的验收记录：新增 2 个聚焦测试，全量 198 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试只证明五个固定成员、稳定字符串值和字符串兼容性，不表示路由判断、Registry 或任何 Handler 已实现。
+
+截至 Alpha 0 对象识别结果契约的验收记录：新增 9 个聚焦测试，全量 207 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试只证明三种结果、解释原因和匹配对象组合约束，不表示 Resolver 算法、数据库查询或对象合并已经实现。
 
 ## 时间语义与当前边界
 

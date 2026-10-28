@@ -49,7 +49,7 @@ Alpha 0 只支持创建和查看最小 Event；日期精度保持 `unknown`。�
 完成标准：
 
 - [ ] 接受一个边界明确的最小 Event 输入，API 使用显式请求 schema，并从可信运行上下文取得用户身份。
-- [ ] 输入经过当前适用的对象识别，不能靠临时端点绕过正式流程；首版至少能安全区分新建与明确重复。
+- [ ] 输入经过当前适用的对象识别，不能靠临时端点绕过正式流程；首版至少能安全区分新建、明确重复与需要澄清，不能仅凭同标题自动合并。
 - [ ] Intervention Router 产生 `NONE` 决策，Registry 调用 NONE Handler；Handler 不生成 Task 或 Plan。
 - [ ] 候选经过当前适用的确定性校验后，才允许从 draft 转为 active。
 - [ ] application 通过 Repository 和 Unit of Work 在一个事务中保存，不直接依赖 SQLAlchemy。

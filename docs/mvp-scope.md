@@ -31,6 +31,8 @@ Natural Language Input
 14. Audit Log。
 15. REST API、PostgreSQL、迁移和自动化测试。
 
+Alpha 0 的对象识别先采用保守子集：可信输入记录已经关联同一用户的 Event 时可以识别明确重复；标题相同但缺少身份依据时不得自动合并，应进入澄清。该子集用于安全贯通首条链路，不删除 V0.1 对更新、取消、基础去重和完整 Entity Resolution 的要求。
+
 ## 3. Out of scope
 
 - 真实 Gmail 发送。

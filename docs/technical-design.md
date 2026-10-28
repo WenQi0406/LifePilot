@@ -194,6 +194,14 @@ Calendar 数据采用第 3.4 节的快照与版本检查方案，本地锁不能
 
 后续测试需覆盖三种结果、Event 已接纳而独立准备计划待决定、并发重复请求仅应用一次、重新生成时不持有排期锁，以及候选内容不被误写为正式对象。当前未实现或运行这些行为测试。
 
+### 2.8 Alpha 0 对象识别结果契约：已确认
+
+application 使用 `EntityResolutionOutcome` 区分 `NEW`、`DUPLICATE` 和 `NEEDS_CLARIFICATION`，并通过冻结的 `EntityResolutionResult` 携带结果、解释原因和可选的已有对象 ID。该结果是用例编排信息，不新增 LifeObject 状态，也不直接激活、保存或合并对象。
+
+结果契约要求原因不能为空；`NEW` 不得引用已有对象；`DUPLICATE` 必须指出明确匹配的对象；`NEEDS_CLARIFICATION` 可以携带潜在匹配对象供后续澄清。Alpha 0 的保守识别规则是：同一用户下可信输入记录已经关联 Event 时可以构成明确重复证据；标题相同但缺少身份依据时不能自动合并。
+
+该契约不等于对象识别算法已经实现。Repository 查询、同用户隔离、可信输入记录匹配、多个潜在候选表示、澄清响应及后续完整语义匹配仍需逐步实现。操作幂等键继续识别同一次请求重试，不能替代实体重复判断。
+
 ## 3. Repository 接口：已确认
 
 Repository 接口放在 application，具体数据库实现放在 infrastructure。接口表达用例需要的存储能力，具体实现决定如何完成读写。
