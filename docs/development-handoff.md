@@ -11,9 +11,9 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 - 记录日期：2026-10-28
 - 正式工作目录：`D:\Projects\LifePilot`
 - 正式分支：`main`
-- 最近已确认并推送的仓库提交：`2de1c14 Define intervention levels`
-- 最近已确认并推送的业务切片：`2de1c14 Define intervention levels`
-- 最近全量验证：207 个测试通过；Ruff、Ruff 格式和 mypy 通过
+- 最近已确认并推送的仓库提交：`9d1cb59 Define entity resolution outcomes`
+- 最近已确认并推送的业务切片：`9d1cb59 Define entity resolution outcomes`
+- 最近全量验证：214 个测试通过；Ruff、Ruff 格式和 mypy 通过
 - 开发模式：敏捷纵向切片；当前发布目标为 Alpha 0 — Event Inbox
 - 已知第三方警告：当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 弃用警告
 - 保留文件：根目录 `test.py` 是未跟踪的个人临时文件，不修改、不检查、不提交
@@ -30,26 +30,27 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 6. 正式创建链路仍不得绕过对象识别、Intervention Router、对应 Handler 和确定性校验。
 7. `InterventionLevel` 已定义五个固定的小写字符串值，为 Router 和 Handler Registry 提供稳定类型。
 8. application 已定义 Alpha 0 对象识别的三种结果及最小不变量，但尚未实现匹配算法或 Repository 查询。
+9. application 已通过 `EventMatchFinder` Port 和确定性 Resolver 实现保守匹配顺序；真实查询实现尚未接入。
 
 详细能力与未实现范围见 `docs/implementation-status.md`。
 
 ## 当前小节
 
-Alpha 0 对象识别结果契约已实现、通过检查并获用户验收。固定 NONE 路由结果与 NONE Handler 结果尚未开始。
+Alpha 0 保守 Event Resolver 已实现、通过检查并获用户验收；提交与推送状态以 Git 为准。
 
-本小节只定义 `NEW`、`DUPLICATE`、`NEEDS_CLARIFICATION` 及结果不变量，不实现业务端点、Repository 查询、标题匹配、语义匹配或对象合并。
+本小节不实现数据库仓库、LLM 语义匹配、对象合并、业务端点、Router、Handler、激活或保存。
 
 当前小节完成后应满足：
 
-1. 三种结果具有稳定字符串值。
-2. 每个结果必须携带非空解释原因。
-3. `NEW` 不得引用已有对象，`DUPLICATE` 必须引用已有对象。
-4. `NEEDS_CLARIFICATION` 可携带潜在匹配对象，但不表示已经合并。
-5. 全量 207 个测试、Ruff、格式、mypy 和差异空白检查通过；用户确认后再提交推送。
+1. 所有匹配查询显式携带候选 Event 的可信 `user_id`。
+2. 相同可信输入记录匹配优先返回 `DUPLICATE`，不再执行标题查询。
+3. 只有标题匹配时返回 `NEEDS_CLARIFICATION`，不自动合并。
+4. 没有匹配证据时返回 `NEW`；Port 故障必须传播，不能伪装成新建。
+5. 聚焦 7 个测试和全量 214 个测试、Ruff、格式、mypy 与差异空白检查通过；用户确认后再提交推送。
 
 ## 下一实现步骤
 
-本小节验收并推送后，下一小步实现保守的 Alpha 0 Resolver：同用户可信输入记录提供明确重复证据，同标题但缺少身份依据时返回澄清；仍不接业务端点、Router 或持久化写入。
+本小节验收并推送后，下一小步定义固定 NONE 路由的可解释结果；仍不接业务端点或持久化写入。
 
 ## 会话恢复步骤
 

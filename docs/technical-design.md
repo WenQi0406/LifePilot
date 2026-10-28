@@ -200,7 +200,9 @@ application 使用 `EntityResolutionOutcome` 区分 `NEW`、`DUPLICATE` 和 `NEE
 
 结果契约要求原因不能为空；`NEW` 不得引用已有对象；`DUPLICATE` 必须指出明确匹配的对象；`NEEDS_CLARIFICATION` 可以携带潜在匹配对象供后续澄清。Alpha 0 的保守识别规则是：同一用户下可信输入记录已经关联 Event 时可以构成明确重复证据；标题相同但缺少身份依据时不能自动合并。
 
-该契约不等于对象识别算法已经实现。Repository 查询、同用户隔离、可信输入记录匹配、多个潜在候选表示、澄清响应及后续完整语义匹配仍需逐步实现。操作幂等键继续识别同一次请求重试，不能替代实体重复判断。
+application 当前通过 `EventMatchFinder` Protocol 获取证据，并由 `resolve_event_candidate` 执行保守的确定性判断。所有 Port 查询显式携带候选 Event 的可信 `user_id`；可信输入记录匹配优先返回明确重复并跳过标题查询；同标题候选只返回需要澄清；多个候选不任意选择一个；没有证据才返回新建。Port 故障直接传播，不能伪装成空结果或新对象。
+
+当前只实现 Port、决策函数和 Fake 测试。真实 Repository 查询、数据库唯一性、多个潜在候选的完整响应、澄清 API、对象合并及后续完整语义匹配仍需逐步实现。操作幂等键继续识别同一次请求重试，不能替代实体重复判断。
 
 ## 3. Repository 接口：已确认
 

@@ -46,6 +46,8 @@ flowchart TD
 
 Alpha 0 采用保守结果契约：没有匹配证据时返回新建；同一用户下可信输入记录已经关联 Event 时可以作为明确重复证据；只有标题相同而缺少身份依据时返回需要澄清，不得自动合并。该规则不把请求幂等键、对象 UUID 冲突或标题相等混同为实体重复，也不取消 V0.1 后续基于更多字段和语义候选的完整 Entity Resolution。
 
+当前 application Resolver 已通过 `EventMatchFinder` Port 请求同用户证据：可信输入记录匹配优先；未命中时再查询同标题候选；多个同标题候选不任意选择；Port 故障向上传播而不伪装成新建。真实 Repository 查询、数据库唯一性和澄清响应尚未实现。
+
 ## Operation handling
 
 | 操作 | 行为 |
