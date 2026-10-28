@@ -8,14 +8,14 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 
 ## 当前开发现场
 
-- 记录日期：2026-10-27
+- 记录日期：2026-10-28
 - 正式工作目录：`D:\Projects\LifePilot`
 - 正式分支：`main`
-- 最近已确认并推送的仓库提交：`f0ed4ba Adopt agile vertical delivery plan`
+- 最近已确认并推送的仓库提交：`859fefd Refresh development handoff`
 - 最近已确认并推送的业务切片：`3a07079 Preserve Event candidate input source`
-- 最近全量验证：196 个测试通过；Ruff、Ruff 格式和 mypy 通过
+- 最近全量验证：198 个测试通过；Ruff、Ruff 格式和 mypy 通过
 - 开发模式：敏捷纵向切片；当前发布目标为 Alpha 0 — Event Inbox
-- 已知第三方警告：FastAPI／Starlette TestClient 相关的 2 条弃用警告
+- 已知第三方警告：当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 弃用警告
 - 保留文件：根目录 `test.py` 是未跟踪的个人临时文件，不修改、不检查、不提交
 
 此前失败的 Codex 会话分叉留下 `C:\Users\Wen Qi\.codex\worktrees\4fd6\LifePilot`。它处于 detached HEAD，指向 `7f38875`，没有正式代码改动。未经用户明确要求，不清理该工作树。
@@ -28,14 +28,13 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 4. 候选 Event 使用 `DatePrecision.UNKNOWN`，保持 `DRAFT`、版本 1，不激活、不持久化、不调用外部服务。
 5. domain 继续负责标题去空白、空标题拒绝和带时区 UTC 时间检查。
 6. 正式创建链路仍不得绕过对象识别、Intervention Router、对应 Handler 和确定性校验。
+7. `InterventionLevel` 已定义五个固定的小写字符串值，为 Router 和 Handler Registry 提供稳定类型。
 
 详细能力与未实现范围见 `docs/implementation-status.md`。
 
 ## 当前小节
 
-正在实现 `InterventionLevel` 的五个固定路由值，为后续 Router 和 Handler Registry 提供统一类型。
-
-截至本快照，`lifepilot/domain/intervention.py` 和对应测试尚未创建。下一步先由用户按导师式结对约定编写领域枚举，再进行 Code Review。
+`InterventionLevel` 的五个固定路由值及聚焦测试已实现、通过检查并获用户验收；提交与推送状态以 Git 为准。
 
 当前小节完成后应满足：
 
@@ -43,7 +42,7 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 2. 每个成员具有稳定的小写字符串值，供后续 schema 和 Registry 使用。
 3. 不加入数字权重、大小比较、评分阈值或路由算法。
 4. 不实现 InterventionDecision、Registry 或 Handler。
-5. 全量测试和静态检查通过，用户确认后再提交并推送。
+5. 全量 198 个测试、Ruff、Ruff 格式、mypy 和差异空白检查已通过；用户确认后再提交并推送。
 
 ## 下一实现步骤
 
