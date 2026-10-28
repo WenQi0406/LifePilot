@@ -80,3 +80,8 @@ flowchart TD
 | Preparation | Plan、Tasks、Dependencies、Constraints |
 | Full Workflow | Plan、Milestones、Tasks、Routines、Monitor policy |
 
+## Alpha 0 implementation boundary
+
+当前 Alpha 0 定义 `STORE_RECOMMENDATION` 与 `IGNORE` 两种 NONE Handler 结果。保存建议必须携带 draft Event 候选，忽略结果只携带结束原因且不得夹带待保存候选；两种结果都必须提供非空解释。
+
+`handle_alpha0_none` 只接受 `NONE` 路由和 draft Event，并固定返回保存建议。它不会激活或持久化 Event，也不会生成 Task、Plan、Reminder 或外部 Action。`IGNORE` 结果用于固定接口边界，但尚未定义自动忽略明确 Event 输入的产品策略。

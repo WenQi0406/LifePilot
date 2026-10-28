@@ -795,6 +795,10 @@ Alpha 0 当前已实现最小 `InterventionRoutingResult`，包含 `level`、非
 
 该结果只服务首条 Event Inbox 链路，不是完整 `InterventionDecision` 持久化结构，也没有实现四维评估、LLM 判断、其他级别路由、Registry 或 Handler。置信度 1.0 表示固定策略判断确定，不表示 Event 内容、日期或用户输入本身完全确定。
 
+Alpha 0 当前也实现最小 `NoneHandlerResult`，通过 `STORE_RECOMMENDATION` 和 `IGNORE` 区分后续流程。保存建议必须携带 Event 候选，忽略结果不得携带候选，两种结果都必须提供非空原因。冻结结果只固定编排结果的字段引用，不把其中可变的 Event 变成不可变对象。
+
+`handle_alpha0_none` 只接受 `NONE` 路由与 draft Event，并固定返回保存建议；返回的仍是同一个 draft 候选，供后续输出范围检查和确定性校验使用。该函数不激活、不持久化、不生成 Task 或 Plan。当前只定义了可表达的忽略结果，尚未定义自动忽略明确 Event 输入的规则，也未实现 Registry、通用 Change Set 或 Handler 输出范围检查。
+
 ### 6.9 Plan 与 PlanVersion 的采用时点：已确认
 
 Plan 是同一计划的固定身份，PlanVersion 是某次正式采用的方案，current_version_id 指向当前正式采用的版本。候选先单独保存，确定采用后才创建正式 PlanVersion，不为每次模型尝试提前分配正式版本。
