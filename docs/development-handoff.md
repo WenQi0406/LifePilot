@@ -11,9 +11,9 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 - 记录日期：2026-10-28
 - 正式工作目录：`D:\Projects\LifePilot`
 - 正式分支：`main`
-- 最近已确认并推送的仓库提交：`fff15da Add Alpha 0 NONE handler`
-- 最近已确认并推送的业务切片：`fff15da Add Alpha 0 NONE handler`
-- 最近全量验证：242 个测试通过；Ruff、Ruff 格式和 mypy 通过
+- 最近已确认并推送的仓库提交：`963b4bb Add Alpha 0 handler registry`
+- 最近已确认并推送的业务切片：`963b4bb Add Alpha 0 handler registry`
+- 最近全量验证：247 个测试通过；Ruff、Ruff 格式和 mypy 通过
 - 开发模式：敏捷纵向切片；当前发布目标为 Alpha 0 — Event Inbox
 - 已知第三方警告：当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 弃用警告
 - 保留文件：根目录 `test.py` 是未跟踪的个人临时文件，不修改、不检查、不提交
@@ -34,27 +34,28 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 10. Alpha 0 已实现只接受 `NEW` draft Event 的固定 NONE 路由结果；完整 Router 和 Decision 尚未实现。
 11. Alpha 0 已实现 NONE Handler 保存建议及忽略结果契约；当前固定处理只建议保存，不直接写库。
 12. Alpha 0 已实现固定 Handler Registry，将 `NONE` 映射到 NONE Handler；其他级别缺失时明确失败。
+13. Alpha 0 已实现 Handler 输出范围检查，只接受 NONE 的精确结果契约并拒绝越级输出。
 
 详细能力与未实现范围见 `docs/implementation-status.md`。
 
 ## 当前小节
 
-Alpha 0 最小 Handler Registry 已实现、通过检查并获用户验收；提交与推送状态以 Git 为准。
+Alpha 0 Handler 输出范围检查已实现、通过检查并获用户验收；提交与推送状态以 Git 为准。
 
-本小节不实现其余四级 Handler、插件发现、自动降级、通用 Change Set、确定性校验、Event 激活、Repository 写入或业务 API。
+本小节不实现其余四级输出契约、Task／Plan 领域模型、通用 Change Set、完整确定性校验、Event 激活、Repository 写入或业务 API。
 
 当前小节完成后应满足：
 
-1. Registry 按 `InterventionLevel` 返回固定 Handler，不依赖字符串分支。
-2. Alpha 0 工厂只注册 `NONE → handle_alpha0_none`，不伪装其他级别已经实现。
-3. 缺少 Handler 时抛出明确配置错误，不能回退到 NONE 或任意其他 Handler。
-4. Registry 保存调用方映射的副本，外部后续修改不能静默改变运行配置。
-5. 解析出的 Handler 可以执行现有 Alpha 0 保存建议流程，但 Registry 本身不处理业务或持久化。
-6. 聚焦 7 个测试和全量 242 个测试、Ruff、格式、mypy 与差异空白检查通过。
+1. `NONE` 路由只接受精确的 `NoneHandlerResult`，其他对象一律拒绝。
+2. 保存建议和忽略两种合法 NONE 结果均可通过，并保持原结果对象不变。
+3. 伪造的 Task 输出或扩展后夹带额外字段的 NONE 结果不能绕过检查。
+4. 其他介入级别不能借用 Alpha 0 的 NONE 输出契约。
+5. 范围错误携带路由级别和实际输出类型，便于 application 稳定处理和测试。
+6. 聚焦 5 个测试和全量 247 个测试、Ruff、格式、mypy 与差异空白检查通过。
 
 ## 下一实现步骤
 
-本小节验收并推送后，下一小步定义 Alpha 0 Handler 输出范围检查；仍不激活或持久化 Event。
+本小节验收并推送后，下一小步定义 Alpha 0 最小确定性接纳校验；仍不持久化 Event。
 
 ## 会话恢复步骤
 

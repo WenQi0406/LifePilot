@@ -87,3 +87,5 @@ flowchart TD
 `handle_alpha0_none` 只接受 `NONE` 路由和 draft Event，并固定返回保存建议。它不会激活或持久化 Event，也不会生成 Task、Plan、Reminder 或外部 Action。`IGNORE` 结果用于固定接口边界，但尚未定义自动忽略明确 Event 输入的产品策略。
 
 Alpha 0 的 Handler Registry 只注册 `NONE → handle_alpha0_none`。其他四种级别尚未实现，查询这些级别必须报告 Handler 配置缺失，不能自动降级到 NONE 或换用其他处理器。Registry 只解析固定映射，不执行 Handler、不修改候选，也不负责持久化。
+
+Handler 执行后，Alpha 0 使用独立输出范围检查确认 `NONE` 路由只返回精确的 `NoneHandlerResult`。Task、Plan、任意其他对象，以及通过子类附加越级字段的结果都必须拒绝；合法保存建议或忽略结果保持原对象继续后续流程。该检查不替代 Event 接纳校验，也不执行激活或保存。

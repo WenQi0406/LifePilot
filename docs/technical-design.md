@@ -797,11 +797,15 @@ Alpha 0 当前已实现最小 `InterventionRoutingResult`，包含 `level`、非
 
 Alpha 0 当前也实现最小 `NoneHandlerResult`，通过 `STORE_RECOMMENDATION` 和 `IGNORE` 区分后续流程。保存建议必须携带 Event 候选，忽略结果不得携带候选，两种结果都必须提供非空原因。冻结结果只固定编排结果的字段引用，不把其中可变的 Event 变成不可变对象。
 
-`handle_alpha0_none` 只接受 `NONE` 路由与 draft Event，并固定返回保存建议；返回的仍是同一个 draft 候选，供后续输出范围检查和确定性校验使用。该函数不激活、不持久化、不生成 Task 或 Plan。当前只定义了可表达的忽略结果，尚未定义自动忽略明确 Event 输入的规则，也未实现通用 Change Set 或 Handler 输出范围检查。
+`handle_alpha0_none` 只接受 `NONE` 路由与 draft Event，并固定返回保存建议；返回的仍是同一个 draft 候选，供后续输出范围检查和确定性校验使用。该函数不激活、不持久化、不生成 Task 或 Plan。当前只定义了可表达的忽略结果，尚未定义自动忽略明确 Event 输入的规则，也未实现通用 Change Set。
 
 Alpha 0 当前通过泛型 `HandlerRegistry` 保存“介入级别 → Handler”映射，并使用 `Alpha0EventHandler` Protocol 约束当前 Event 处理器的调用形状。`build_alpha0_handler_registry` 只注册 `NONE → handle_alpha0_none`；未配置级别抛出携带原级别的 `HandlerNotConfiguredError`，不自动回退或替换处理器。Registry 复制传入映射，避免调用方后续修改原字典而静默改变运行配置。
 
 该 Registry 只负责解析策略，不执行 Handler，也不验证 Handler 输出或进行持久化。其余四级 Handler 尚未实现，因此当前工厂不伪装完整五级映射；未来新增不同结果类型时，需结合统一编排契约继续评审类型边界，而不是把所有 Handler 强制塞入未经确认的通用返回类型。
+
+Alpha 0 当前在 Handler 执行后调用 `validate_alpha0_handler_output` 做运行时输出范围检查。该边界接收一般 `object`，只有路由级别为 `NONE` 且输出精确属于 `NoneHandlerResult` 时才收窄类型并返回原结果；Task、Plan 等其他对象以及附加字段的结果子类均被拒绝。错误携带原路由级别和实际输出类型，application 无需解析消息文字。
+
+使用精确类型是当前 Alpha 0 的封闭契约选择，目的是避免 Python 子类在保留 NONE 基础字段的同时夹带越级产物。静态 Protocol 和泛型可以提前发现常见装配错误，但 Python 运行时不会自动执行类型标注，因此不能替代此确定性边界。该检查只验证“输出种类是否符合介入级别”，不判断 Event 是否满足正式接纳条件，也不激活、保存或生成通用 Change Set。
 
 ### 6.9 Plan 与 PlanVersion 的采用时点：已确认
 
