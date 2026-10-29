@@ -92,3 +92,5 @@ Attention 决定呈现方式，不改变计划的有效性，也不等同于 Lif
 当前 Alpha 0 只对 NONE Handler 的保存建议执行最小 Event 接纳校验；忽略结果在此前结束，不伪装成校验拒绝。校验时重新读取候选当前状态，只允许仍为 draft、日期精度为 `unknown`、来源为用户输入的 Event 通过。其他日期精度和系统生成来源明确拒绝，候选保持原状态。
 
 标题、时间组合、UTC 等对象自身规则继续由 domain 构造和状态方法保证，application 不重复实现。接纳结果区分 `PASSED` 与 `REJECTED` 并提供原因，但只是当前调用时的判断，不是可长期复用的有效证书；本步骤不执行激活、持久化、跨对象冲突检查或完整 Change Set 校验。
+
+接纳结果为 `PASSED` 后，Alpha 0 application 通过 Clock 获取可信时间并调用 domain `activate()` 执行 `draft → active`。`REJECTED` 结果不得读取 Clock 或修改候选；Clock 故障、无时区时间和重复激活继续失败且不留下部分状态修改。激活只改变内存对象状态与 `updated_at`，不推进持久化版本，也不表示数据库已经保存。

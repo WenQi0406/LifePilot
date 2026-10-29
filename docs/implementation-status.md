@@ -17,10 +17,10 @@
 - 当前阶段：从工程与领域基础建设转入首条端到端业务链路。
 - 当前发布目标：Alpha 0 — Event Inbox，验收进度 0 / 10。
 - V0.1 产品验收：`docs/mvp-scope.md` 的 27 条标准中，当前 0 条完成端到端验收；已有单元测试覆盖其中部分底层规则。
-- 当前工作区自动化结果：260 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 247 个测试。
+- 当前工作区自动化结果：265 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 260 个测试。
 - 粗略估算：工程与领域基础约 20%～25%，用户可见能力约 5%～10%。该估算只用于规划，不替代可运行增量和验收证据。
 
-当前最小步骤已实现 Alpha 0 最小 Event 接纳校验、通过检查并获用户验收。下一小步在通过结果后执行 draft → active，再继续事务保存和查询。
+当前最小步骤已实现 Alpha 0 Event 激活编排、通过检查并获用户验收。下一小步串联 Alpha 0 内存处理链，再继续事务保存和查询。
 
 ## 当前可用能力
 
@@ -47,7 +47,8 @@
 | Alpha 0 NONE Handler | 已验收：结果区分保存建议与忽略；保存建议携带 draft Event，忽略结果不携带候选；非 NONE 路由和 active Event 被拒绝；test_none_handler.py | Alpha 0 固定返回保存建议；未实现自动忽略策略、通用 Change Set、确定性校验、激活或持久化，提交状态以 Git 为准 |
 | Alpha 0 Handler Registry | 已验收：泛型 Registry 按 InterventionLevel 解析固定 Handler；Alpha 0 工厂只注册 NONE；缺失级别明确失败且不降级；test_handler_registry.py | 尚未注册其余四级 Handler，不执行 Handler、不处理输出范围或持久化，提交状态以 Git 为准 |
 | Alpha 0 Handler 输出范围 | 已验收：NONE 只接受精确 `NoneHandlerResult`；Task 等其他对象、扩展子类和其他路由级别均被拒绝；错误携带级别与实际类型；test_handler_output_scope.py | 只覆盖 Alpha 0 NONE；未实现其他级别输出契约、通用 Change Set、激活或持久化，提交状态以 Git 为准 |
-| Alpha 0 Event 接纳校验 | 已验收：保存建议中的 Event 必须在校验时仍为 draft、日期精度为 unknown、来源为用户输入；其他情况返回拒绝且不修改候选；忽略结果不进入校验；test_event_admission.py | 只覆盖 Alpha 0 最小 Event；不重复 domain 自身规则，未实现其他日期精度、跨对象冲突、激活、持久化或完整 ValidationResult，提交状态以 Git 为准 |
+| Alpha 0 Event 接纳校验 | 已验收：保存建议中的 Event 必须在校验时仍为 draft、日期精度为 unknown、来源为用户输入；其他情况返回拒绝且不修改候选；忽略结果不进入校验；test_event_admission.py | 只覆盖 Alpha 0 最小 Event；不重复 domain 自身规则，未实现其他日期精度、跨对象冲突、持久化或完整 ValidationResult，提交状态以 Git 为准 |
+| Alpha 0 Event 激活编排 | 已验收：只有 PASSED 接纳结果可使用 Clock 调用 domain `activate()`；成功更新 active 与 UTC `updated_at`，保持 ID 和版本；拒绝、Clock 故障、无时区时间与重复激活不产生部分修改；test_event_activation.py | 只完成内存状态转换；未串联完整创建用例、Repository、Unit of Work、事务、版本推进或持久化，提交状态以 Git 为准 |
 
 公共时间处理已统一到 `lifepilot/domain/time_utils.py` 的 `normalize_utc_timestamp`；LifeObject 创建、改名及 Event 起止时间共同使用它。此次重构不改变产品规则。`test_time_utils.py` 覆盖无有效时区拒绝、UTC 与微秒保留、正负偏移跨年转换和重复标准化；不实现时区名称解析或自然语言日期处理。
 
@@ -92,6 +93,8 @@
 截至 Alpha 0 Handler 输出范围检查的验收记录：新增 5 个聚焦测试，全量 247 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明 NONE 保存与忽略结果可继续、Task 类输出和扩展结果被拒绝、其他级别不能借用 NONE 契约，不表示 Event 接纳校验、Change Set 或持久化已经实现。
 
 截至 Alpha 0 Event 接纳校验的验收记录：新增 13 个聚焦测试，全量 260 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明 unknown 用户输入 draft 可通过，其他日期精度、系统来源、校验前状态变化与忽略分支被安全处理，不表示激活、跨对象校验、事务或持久化已经实现。
+
+截至 Alpha 0 Event 激活编排的验收记录：新增 5 个聚焦测试，全量 265 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明通过结果驱动 domain 激活、拒绝结果不读取 Clock、基础设施与时间错误无部分修改、过时结果不能重复激活，不表示完整创建用例、事务或持久化已经实现。
 
 ## 时间语义与当前边界
 

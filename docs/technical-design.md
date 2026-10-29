@@ -146,6 +146,8 @@ active 表示对象已接纳并管理，不表示关联计划全部确定，更�
 
 当前领域对象已实现 `activate(updated_at)`，只允许 `draft → active`，并在全部检查通过后更新状态和 UTC `updated_at`。该方法不判断跨对象接纳条件、不访问 Repository、不提交事务，也不推进持久化版本；application 必须在完成适用校验与必要用户决定后调用。重复激活和无时区更新时间均被拒绝且不留下部分修改。其他状态转换仍待后续设计与实现。
 
+Alpha 0 application 当前通过 `activate_admitted_alpha0_event` 衔接接纳结果与该领域方法。只有 `PASSED` 结果可以读取 Clock 并调用 `activate()`；`REJECTED` 结果在 application 边界停止。该函数返回同一 Event 实例，不复制状态机、不访问 Repository，也不推进版本。
+
 对象与关联计划仅在可以独立成立时设计为独立变更单元，分别完成适用校验；不可分割 Change Set 必须一起校验和提交，不能任意保存一半。
 
 创建用例区分“已接纳”“待决定”“失败”三种结果：已接纳返回正式 Event 信息；新 Event 本身待决定时返回候选和决策信息，不声称正式创建成功；失败返回明确原因。具体 HTTP schema 及端点仍待设计，完整 V0.1 流程不得绕过 Router 和对应 Handler。
@@ -761,6 +763,8 @@ Alpha 0 当前实现独立的 `EventAdmissionResult`，只表达首条 Event Inb
 最小接纳规则要求候选在校验时仍为 draft、`date_precision` 为 `unknown` 且来源为用户输入。其他日期精度和系统生成来源返回明确拒绝，候选不被修改。标题非空、准确时间组合和 UTC 规范化仍由 domain 保证，application 不复制这些规则。通过结果也不执行 `draft → active`，不保存数据库或检查跨对象冲突。
 
 `EventAdmissionResult` 是冻结的结果外壳，但其中 Event 仍为可变领域对象，因此通过结果只代表当前调用时读取到的候选状态，不是可持久化或长期复用的校验证书。后续激活必须紧接当前流程并继续依赖 domain 状态转换检查；候选或相关上下文变化后需要重新校验。
+
+激活编排使用 application `Clock` Port 取得时间，不直接调用系统时钟。Clock 故障直接传播；Clock 返回无时区时间或候选已经不再是 draft 时，由 domain 拒绝并保持原状态。成功激活只更新内存状态和 UTC `updated_at`，ID 与持久化版本保持不变；事务提交和 Repository 保存成功前不得向用户报告已经持久化。
 
 ### 6.8 Intervention Router 与 Handler Registry：已确认
 
