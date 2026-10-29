@@ -756,6 +756,12 @@ ValidationResult 应提供明确原因、相关对象及必要冲突信息。具
 
 本节不改变 Change Set 不可分割边界或既定校验顺序。后续测试应覆盖四类结果、系统故障与业务拒绝的区分、Handler 输出越界、候选修改后不能沿用旧通过结果，以及取消不物理删除。当前尚未实现或运行这些测试。
 
+Alpha 0 当前实现独立的 `EventAdmissionResult`，只表达首条 Event Inbox 链路的 `PASSED` 或 `REJECTED`，不替代上表完整 ValidationResult。`validate_alpha0_event_admission` 只接受 NONE Handler 保存建议；忽略结果应在此前结束，若误送入校验则作为 application 编排错误拒绝。
+
+最小接纳规则要求候选在校验时仍为 draft、`date_precision` 为 `unknown` 且来源为用户输入。其他日期精度和系统生成来源返回明确拒绝，候选不被修改。标题非空、准确时间组合和 UTC 规范化仍由 domain 保证，application 不复制这些规则。通过结果也不执行 `draft → active`，不保存数据库或检查跨对象冲突。
+
+`EventAdmissionResult` 是冻结的结果外壳，但其中 Event 仍为可变领域对象，因此通过结果只代表当前调用时读取到的候选状态，不是可持久化或长期复用的校验证书。后续激活必须紧接当前流程并继续依赖 domain 状态转换检查；候选或相关上下文变化后需要重新校验。
+
 ### 6.8 Intervention Router 与 Handler Registry：已确认
 
 application 编排 LifeObject 候选、用户意图与必要上下文的处理：Router 判断介入深度，Registry 找到对应 Handler，Handler 生成候选，输出范围检查后进入确定性校验。
