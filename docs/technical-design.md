@@ -793,11 +793,15 @@ Handler 结果允许区分“候选已生成”“需要澄清”“需要重新
 
 Alpha 0 当前已实现最小 `InterventionRoutingResult`，包含 `level`、非空 `reason` 和 0～1 之间的有限 `confidence`。`route_alpha0_event` 只接受对象识别为 `NEW` 的 draft Event，并按确定性产品策略返回 `NONE` 和置信度 1.0；重复、待澄清或已 active 对象被拒绝，不能绕过前置流程。
 
-该结果只服务首条 Event Inbox 链路，不是完整 `InterventionDecision` 持久化结构，也没有实现四维评估、LLM 判断、其他级别路由、Registry 或 Handler。置信度 1.0 表示固定策略判断确定，不表示 Event 内容、日期或用户输入本身完全确定。
+该结果只服务首条 Event Inbox 链路，不是完整 `InterventionDecision` 持久化结构，也没有实现四维评估、LLM 判断或其他级别路由。置信度 1.0 表示固定策略判断确定，不表示 Event 内容、日期或用户输入本身完全确定。Alpha 0 的 Registry 与 NONE Handler 作为后续独立组件实现，不能据此推断其他级别已经可用。
 
 Alpha 0 当前也实现最小 `NoneHandlerResult`，通过 `STORE_RECOMMENDATION` 和 `IGNORE` 区分后续流程。保存建议必须携带 Event 候选，忽略结果不得携带候选，两种结果都必须提供非空原因。冻结结果只固定编排结果的字段引用，不把其中可变的 Event 变成不可变对象。
 
-`handle_alpha0_none` 只接受 `NONE` 路由与 draft Event，并固定返回保存建议；返回的仍是同一个 draft 候选，供后续输出范围检查和确定性校验使用。该函数不激活、不持久化、不生成 Task 或 Plan。当前只定义了可表达的忽略结果，尚未定义自动忽略明确 Event 输入的规则，也未实现 Registry、通用 Change Set 或 Handler 输出范围检查。
+`handle_alpha0_none` 只接受 `NONE` 路由与 draft Event，并固定返回保存建议；返回的仍是同一个 draft 候选，供后续输出范围检查和确定性校验使用。该函数不激活、不持久化、不生成 Task 或 Plan。当前只定义了可表达的忽略结果，尚未定义自动忽略明确 Event 输入的规则，也未实现通用 Change Set 或 Handler 输出范围检查。
+
+Alpha 0 当前通过泛型 `HandlerRegistry` 保存“介入级别 → Handler”映射，并使用 `Alpha0EventHandler` Protocol 约束当前 Event 处理器的调用形状。`build_alpha0_handler_registry` 只注册 `NONE → handle_alpha0_none`；未配置级别抛出携带原级别的 `HandlerNotConfiguredError`，不自动回退或替换处理器。Registry 复制传入映射，避免调用方后续修改原字典而静默改变运行配置。
+
+该 Registry 只负责解析策略，不执行 Handler，也不验证 Handler 输出或进行持久化。其余四级 Handler 尚未实现，因此当前工厂不伪装完整五级映射；未来新增不同结果类型时，需结合统一编排契约继续评审类型边界，而不是把所有 Handler 强制塞入未经确认的通用返回类型。
 
 ### 6.9 Plan 与 PlanVersion 的采用时点：已确认
 

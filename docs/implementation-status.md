@@ -17,10 +17,10 @@
 - 当前阶段：从工程与领域基础建设转入首条端到端业务链路。
 - 当前发布目标：Alpha 0 — Event Inbox，验收进度 0 / 10。
 - V0.1 产品验收：`docs/mvp-scope.md` 的 27 条标准中，当前 0 条完成端到端验收；已有单元测试覆盖其中部分底层规则。
-- 当前工作区自动化结果：235 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 225 个测试。
+- 当前工作区自动化结果：242 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 235 个测试。
 - 粗略估算：工程与领域基础约 20%～25%，用户可见能力约 5%～10%。该估算只用于规划，不替代可运行增量和验收证据。
 
-当前最小步骤已实现 Alpha 0 NONE Handler 的保存建议和忽略结果、通过检查并获用户验收。下一小步定义最小 Handler Registry，再继续输出范围检查、校验、事务保存和查询。
+当前最小步骤已实现 Alpha 0 最小 Handler Registry、通过检查并获用户验收。下一小步定义 Handler 输出范围检查，再继续校验、事务保存和查询。
 
 ## 当前可用能力
 
@@ -43,8 +43,9 @@
 | InterventionLevel 固定类型 | 已验收：五个 `StrEnum` 成员具有稳定的小写字符串值；test_intervention.py | 只定义路由结果类型；未实现 InterventionDecision、评分、Router、Registry、Handler 或 API schema，提交状态以 Git 为准 |
 | Alpha 0 对象识别结果契约 | 已验收：`NEW`、`DUPLICATE`、`NEEDS_CLARIFICATION`、解释原因和可选匹配对象 ID；结果组合不变量由 test_entity_resolution.py 覆盖 | 未实现 Repository 查询、用户隔离、可信输入记录匹配、标题潜在匹配、语义匹配、合并、澄清响应或业务编排，提交状态以 Git 为准 |
 | Alpha 0 保守 Event Resolver | 已验收：通过 `EventMatchFinder` Port 显式按用户查询；可信输入记录匹配优先，同标题仅澄清，多候选不乱选，故障不伪装为新建；test_event_entity_resolver.py | 只有 Port、决策函数和 Fake；未实现真实 Repository、数据库唯一性、澄清响应、合并、语义匹配或正式业务编排，提交状态以 Git 为准 |
-| Alpha 0 固定 NONE 路由 | 已验收：只接受 `NEW` draft Event，返回固定 NONE、解释原因和合法置信度；重复、待澄清和 active 对象被拒绝；test_intervention_router.py | 只服务 Alpha 0；未实现完整 InterventionDecision、四维评估、LLM 路由、其他级别、Registry 或 Handler，提交状态以 Git 为准 |
-| Alpha 0 NONE Handler | 已验收：结果区分保存建议与忽略；保存建议携带 draft Event，忽略结果不携带候选；非 NONE 路由和 active Event 被拒绝；test_none_handler.py | Alpha 0 固定返回保存建议；未实现自动忽略策略、Registry、通用 Change Set、输出范围检查、确定性校验、激活或持久化，提交状态以 Git 为准 |
+| Alpha 0 固定 NONE 路由 | 已验收：只接受 `NEW` draft Event，返回固定 NONE、解释原因和合法置信度；重复、待澄清和 active 对象被拒绝；test_intervention_router.py | 只服务 Alpha 0；未实现完整 InterventionDecision、四维评估、LLM 路由或其他四级路由，提交状态以 Git 为准 |
+| Alpha 0 NONE Handler | 已验收：结果区分保存建议与忽略；保存建议携带 draft Event，忽略结果不携带候选；非 NONE 路由和 active Event 被拒绝；test_none_handler.py | Alpha 0 固定返回保存建议；未实现自动忽略策略、通用 Change Set、输出范围检查、确定性校验、激活或持久化，提交状态以 Git 为准 |
+| Alpha 0 Handler Registry | 已验收：泛型 Registry 按 InterventionLevel 解析固定 Handler；Alpha 0 工厂只注册 NONE；缺失级别明确失败且不降级；test_handler_registry.py | 尚未注册其余四级 Handler，不执行 Handler、不处理输出范围或持久化，提交状态以 Git 为准 |
 
 公共时间处理已统一到 `lifepilot/domain/time_utils.py` 的 `normalize_utc_timestamp`；LifeObject 创建、改名及 Event 起止时间共同使用它。此次重构不改变产品规则。`test_time_utils.py` 覆盖无有效时区拒绝、UTC 与微秒保留、正负偏移跨年转换和重复标准化；不实现时区名称解析或自然语言日期处理。
 
@@ -84,6 +85,8 @@
 
 截至 Alpha 0 NONE Handler 的验收记录：新增 10 个聚焦测试，全量 235 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明保存与忽略结果不变量、NONE/draft 前置条件及 Handler 不激活候选，不表示 Registry、Change Set、确定性校验或持久化已经实现。
 
+截至 Alpha 0 Handler Registry 的验收记录：新增 7 个聚焦测试，全量 242 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明 NONE 固定映射、解析后执行、其他四级缺失错误和外部配置隔离，不表示其余 Handler、输出范围检查或完整业务编排已经实现。
+
 ## 时间语义与当前边界
 
 | 表达 | 应区分的含义 | 当前边界 |
@@ -115,7 +118,7 @@
 - Commitment、Goal、Routine 领域实现及 LifeObject 完整状态转换。
 - application 用例、API schema、可信身份与来源上下文、错误响应映射。
 - PostgreSQL、Repository、Unit of Work、Alembic、并发与幂等实现。
-- Router 和五个 Handler、Change Set、Plan/Task/依赖/约束/冲突/权限完整流程。
+- 完整 Router、其余四个 Handler、通用 Change Set、Plan/Task/依赖/约束/冲突/权限完整流程。
 - Fake LLM、Fake Calendar、Action 状态机、Monitor 与重规划闭环。
 - 完整 API、数据库和测试策略设计交付物。
 
