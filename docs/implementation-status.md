@@ -1,6 +1,6 @@
 # 实现状态与待办
 
-更新时间：2026-10-28。本文记录交付状态，不替代产品基线、领域模型或 MVP 验收标准。
+更新时间：2026-11-12。本文记录交付状态，不替代产品基线、领域模型或 MVP 验收标准。
 
 ## 状态含义
 
@@ -17,10 +17,10 @@
 - 当前阶段：从工程与领域基础建设转入首条端到端业务链路。
 - 当前发布目标：Alpha 0 — Event Inbox，验收进度 0 / 10。
 - V0.1 产品验收：`docs/mvp-scope.md` 的 27 条标准中，当前 0 条完成端到端验收；已有单元测试覆盖其中部分底层规则。
-- 当前工作区自动化结果：265 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 260 个测试。
+- 当前工作区自动化结果：274 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 265 个测试。
 - 粗略估算：工程与领域基础约 20%～25%，用户可见能力约 5%～10%。该估算只用于规划，不替代可运行增量和验收证据。
 
-当前最小步骤已实现 Alpha 0 Event 激活编排、通过检查并获用户验收。下一小步串联 Alpha 0 内存处理链，再继续事务保存和查询。
+当前工作区已串联 Alpha 0 Event 内存处理链并通过全量检查和用户验收，等待提交与推送。下一小步接入 Repository 与 Unit of Work，设计事务保存边界。
 
 ## 当前可用能力
 
@@ -42,13 +42,14 @@
 | ID Generator Port 与 UUID v4 实现 | 已验收：application 通过 Protocol 获取内部对象 ID，infrastructure 生成不同的 UUID v4，测试可注入固定 UUID；test_id_generator.py | 尚未接入具体创建用例；对象 ID 不等同于幂等键，也不负责数据库唯一约束处理 |
 | InterventionLevel 固定类型 | 已验收：五个 `StrEnum` 成员具有稳定的小写字符串值；test_intervention.py | 只定义路由结果类型；未实现 InterventionDecision、评分、Router、Registry、Handler 或 API schema，提交状态以 Git 为准 |
 | Alpha 0 对象识别结果契约 | 已验收：`NEW`、`DUPLICATE`、`NEEDS_CLARIFICATION`、解释原因和可选匹配对象 ID；结果组合不变量由 test_entity_resolution.py 覆盖 | 未实现 Repository 查询、用户隔离、可信输入记录匹配、标题潜在匹配、语义匹配、合并、澄清响应或业务编排，提交状态以 Git 为准 |
-| Alpha 0 保守 Event Resolver | 已验收：通过 `EventMatchFinder` Port 显式按用户查询；可信输入记录匹配优先，同标题仅澄清，多候选不乱选，故障不伪装为新建；test_event_entity_resolver.py | 只有 Port、决策函数和 Fake；未实现真实 Repository、数据库唯一性、澄清响应、合并、语义匹配或正式业务编排，提交状态以 Git 为准 |
+| Alpha 0 保守 Event Resolver | 已验收：通过 `EventMatchFinder` Port 显式按用户查询；可信输入记录匹配优先，同标题仅澄清，多候选不乱选，故障不伪装为新建；test_event_entity_resolver.py | 只有 Port、决策函数和 Fake；未实现真实 Repository、数据库唯一性、澄清响应、合并、语义匹配或持久化查询，提交状态以 Git 为准 |
 | Alpha 0 固定 NONE 路由 | 已验收：只接受 `NEW` draft Event，返回固定 NONE、解释原因和合法置信度；重复、待澄清和 active 对象被拒绝；test_intervention_router.py | 只服务 Alpha 0；未实现完整 InterventionDecision、四维评估、LLM 路由或其他四级路由，提交状态以 Git 为准 |
 | Alpha 0 NONE Handler | 已验收：结果区分保存建议与忽略；保存建议携带 draft Event，忽略结果不携带候选；非 NONE 路由和 active Event 被拒绝；test_none_handler.py | Alpha 0 固定返回保存建议；未实现自动忽略策略、通用 Change Set、确定性校验、激活或持久化，提交状态以 Git 为准 |
 | Alpha 0 Handler Registry | 已验收：泛型 Registry 按 InterventionLevel 解析固定 Handler；Alpha 0 工厂只注册 NONE；缺失级别明确失败且不降级；test_handler_registry.py | 尚未注册其余四级 Handler，不执行 Handler、不处理输出范围或持久化，提交状态以 Git 为准 |
 | Alpha 0 Handler 输出范围 | 已验收：NONE 只接受精确 `NoneHandlerResult`；Task 等其他对象、扩展子类和其他路由级别均被拒绝；错误携带级别与实际类型；test_handler_output_scope.py | 只覆盖 Alpha 0 NONE；未实现其他级别输出契约、通用 Change Set、激活或持久化，提交状态以 Git 为准 |
 | Alpha 0 Event 接纳校验 | 已验收：保存建议中的 Event 必须在校验时仍为 draft、日期精度为 unknown、来源为用户输入；其他情况返回拒绝且不修改候选；忽略结果不进入校验；test_event_admission.py | 只覆盖 Alpha 0 最小 Event；不重复 domain 自身规则，未实现其他日期精度、跨对象冲突、持久化或完整 ValidationResult，提交状态以 Git 为准 |
-| Alpha 0 Event 激活编排 | 已验收：只有 PASSED 接纳结果可使用 Clock 调用 domain `activate()`；成功更新 active 与 UTC `updated_at`，保持 ID 和版本；拒绝、Clock 故障、无时区时间与重复激活不产生部分修改；test_event_activation.py | 只完成内存状态转换；未串联完整创建用例、Repository、Unit of Work、事务、版本推进或持久化，提交状态以 Git 为准 |
+| Alpha 0 Event 激活编排 | 已验收：只有 PASSED 接纳结果可使用 Clock 调用 domain `activate()`；成功更新 active 与 UTC `updated_at`，保持 ID 和版本；拒绝、Clock 故障、无时区时间与重复激活不产生部分修改；test_event_activation.py | 已由内存用例调用；未接 Repository、Unit of Work、事务、版本推进或持久化，提交状态以 Git 为准 |
+| Alpha 0 Event 内存处理链 | 已验收：对象识别分支短路；NEW 候选固定经过 Router、Registry、Handler、输出范围、接纳与激活；五种业务终态具有统一结果；test_alpha0_event_processing.py | 未从 API 请求构造候选，未持久化 Event 或待澄清记录；无事务、幂等、完整错误映射、真实 LLM 和其他干预级别，提交状态以 Git 为准 |
 
 公共时间处理已统一到 `lifepilot/domain/time_utils.py` 的 `normalize_utc_timestamp`；LifeObject 创建、改名及 Event 起止时间共同使用它。此次重构不改变产品规则。`test_time_utils.py` 覆盖无有效时区拒绝、UTC 与微秒保留、正负偏移跨年转换和重复标准化；不实现时区名称解析或自然语言日期处理。
 
@@ -95,6 +96,8 @@
 截至 Alpha 0 Event 接纳校验的验收记录：新增 13 个聚焦测试，全量 260 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明 unknown 用户输入 draft 可通过，其他日期精度、系统来源、校验前状态变化与忽略分支被安全处理，不表示激活、跨对象校验、事务或持久化已经实现。
 
 截至 Alpha 0 Event 激活编排的验收记录：新增 5 个聚焦测试，全量 265 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明通过结果驱动 domain 激活、拒绝结果不读取 Clock、基础设施与时间错误无部分修改、过时结果不能重复激活，不表示完整创建用例、事务或持久化已经实现。
+
+截至 Alpha 0 Event 内存处理链的验收记录：新增 9 个聚焦测试，全量 274 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境仍有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明五种业务终态、对象识别短路、固定 NEW 处理顺序、忽略与拒绝不读取 Clock，以及匹配、配置和 Clock 故障不被伪装成业务结果；不表示 Repository、事务、幂等、API 或真实数据库已经实现。
 
 ## 时间语义与当前边界
 

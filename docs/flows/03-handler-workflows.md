@@ -89,3 +89,7 @@ flowchart TD
 Alpha 0 的 Handler Registry 只注册 `NONE → handle_alpha0_none`。其他四种级别尚未实现，查询这些级别必须报告 Handler 配置缺失，不能自动降级到 NONE 或换用其他处理器。Registry 只解析固定映射，不执行 Handler、不修改候选，也不负责持久化。
 
 Handler 执行后，Alpha 0 使用独立输出范围检查确认 `NONE` 路由只返回精确的 `NoneHandlerResult`。Task、Plan、任意其他对象，以及通过子类附加越级字段的结果都必须拒绝；合法保存建议或忽略结果保持原对象继续后续流程。该检查不替代 Event 接纳校验，也不执行激活或保存。
+
+Alpha 0 当前由 `process_alpha0_event_candidate` 串联内存用例。对象识别得到 `DUPLICATE` 或 `NEEDS_CLARIFICATION` 时立即返回；只有 `NEW` 才按 Router → Registry → Handler → 输出范围检查 → Event 接纳校验 → domain 激活的顺序继续。Handler 的 `IGNORE` 和接纳的 `REJECTED` 也会在各自边界结束，不读取激活时间。
+
+统一处理结果使用 `ACTIVATED`、`DUPLICATE`、`NEEDS_CLARIFICATION`、`IGNORED` 和 `REJECTED` 区分预期业务分支，并约束 Event 与匹配对象 ID 的合法组合。匹配查询、Handler 配置、Clock 或领域错误仍作为系统失败向上传播，不能包装成合法业务结果。`ACTIVATED` 仅表示内存领域对象已转换为 active，不表示 Repository 保存或事务提交成功。

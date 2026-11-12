@@ -766,6 +766,10 @@ Alpha 0 当前实现独立的 `EventAdmissionResult`，只表达首条 Event Inb
 
 激活编排使用 application `Clock` Port 取得时间，不直接调用系统时钟。Clock 故障直接传播；Clock 返回无时区时间或候选已经不再是 draft 时，由 domain 拒绝并保持原状态。成功激活只更新内存状态和 UTC `updated_at`，ID 与持久化版本保持不变；事务提交和 Repository 保存成功前不得向用户报告已经持久化。
 
+Alpha 0 当前由 application use case `process_alpha0_event_candidate` 串联已实现的内存组件。对象识别的明确重复和待澄清结果会短路后续创建链；新对象依次进入 Router、Registry、Handler、输出范围检查、接纳校验与激活。忽略和业务拒绝也在各自边界终止，只有接纳通过才读取 Clock。该固定顺序使入口层不能漏调某个安全边界，也不把流程控制分散到 API。
+
+`Alpha0EventProcessingResult` 将五种预期业务终态建模为显式结果，并用不变量限制每种终态能携带的 Event 或匹配对象 ID。匹配 Port、Registry、Clock 及领域失败不属于正常业务终态，继续以异常传播，避免故障被误报为重复、忽略或拒绝。结果外壳被冻结，但其中 Event 仍是可变对象；当前 use case 只完成内存编排，不包含 Repository、Unit of Work、事务、版本推进、幂等或 API 映射。
+
 ### 6.8 Intervention Router 与 Handler Registry：已确认
 
 application 编排 LifeObject 候选、用户意图与必要上下文的处理：Router 判断介入深度，Registry 找到对应 Handler，Handler 生成候选，输出范围检查后进入确定性校验。
