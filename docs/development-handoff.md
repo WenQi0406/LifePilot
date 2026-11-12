@@ -11,9 +11,9 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 - 记录日期：2026-11-12
 - 正式工作目录：`D:\Projects\LifePilot`
 - 正式分支：`main`
-- 最近已确认并推送的仓库提交：`8ca5fda Activate admitted Alpha 0 events`
-- 最近已确认并推送的业务切片：`8ca5fda Activate admitted Alpha 0 events`
-- 最近全量验证：274 个测试通过；Ruff、Ruff 格式、mypy 和差异空白检查通过
+- 最近已确认并推送的仓库提交：`718f403 Wire Alpha 0 event processing`
+- 最近已确认并推送的业务切片：`718f403 Wire Alpha 0 event processing`
+- 最近全量验证：281 个测试通过；Ruff、Ruff 格式、mypy 和差异空白检查通过
 - 开发模式：敏捷纵向切片；当前发布目标为 Alpha 0 — Event Inbox
 - 已知第三方警告：当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 弃用警告
 - 保留文件：根目录 `test.py` 是未跟踪的个人临时文件，不修改、不检查、不提交
@@ -38,29 +38,31 @@ Git 是代码状态的最终依据。每次恢复任务都必须重新执行 `gi
 14. Alpha 0 已实现最小 Event 接纳校验，只允许当前仍为 draft 的 unknown 用户输入候选通过。
 15. Alpha 0 已实现接纳通过后的 Event 激活编排，通过 Clock 调用 domain 状态机且不推进持久化版本。
 16. Alpha 0 已实现内存处理 use case，统一串联对象识别、路由、Handler、校验和激活，并显式返回五种业务终态。
+17. Alpha 0 已实现最小事务保存编排，只让已激活结果在同一 Unit of Work 中新增并显式提交。
 
 详细能力与未实现范围见 `docs/implementation-status.md`。
 
 ## 当前小节
 
-当前串联 Alpha 0 Event 的内存处理链：对象识别后按业务分支短路，新对象依次经过 Router、Registry、Handler、输出范围、接纳校验与领域激活，并返回统一处理结果。
+当前实现 Alpha 0 Event 的最小事务保存边界：只允许已激活的处理结果进入 Unit of Work，通过当前事务的 LifeObject Repository 新增 Event，并在显式提交成功后返回。
 
 实现、全量检查和用户验收已完成，当前等待提交与推送。
 
-本小节不从 API 请求构造候选，不接 Repository、Unit of Work、版本推进、数据库事务、幂等或业务 API，不实现其他干预级别、真实 LLM 或待澄清候选持久化。
+实现和全量检查已完成，当前等待用户 Review 和验收；尚未提交。
+
+本小节不实现 SQLAlchemy、PostgreSQL、Alembic、幂等、API、查询接口、排期锁、版本更新或待澄清候选持久化，也不把回滚后的内存对象伪装成可继续使用的正式结果。
 
 当前小节完成后应满足：
 
-1. `DUPLICATE` 与 `NEEDS_CLARIFICATION` 在对象识别后立即返回，不进入 Router、Handler 或 Clock。
-2. `NEW` 候选按固定顺序经过 Router、Registry、Handler、输出范围与接纳校验，任何边界都不能被跳过。
-3. Handler 的 `IGNORE` 直接结束；接纳 `REJECTED` 保留 draft 候选且不读取 Clock；只有 `PASSED` 才能激活。
-4. 统一结果明确区分 `ACTIVATED`、`DUPLICATE`、`NEEDS_CLARIFICATION`、`IGNORED` 与 `REJECTED`，并约束每个分支可携带的数据。
-5. Port、Handler、Clock 或领域错误向上传播，不伪装成合法业务结果，也不留下部分状态修改。
-6. 新增 9 个聚焦测试；全量 274 个测试、Ruff、格式、mypy 与差异空白检查通过。
+1. 只有 `ACTIVATED` 处理结果可以进入事务保存；其他业务结果在打开 Unit of Work 前明确拒绝。
+2. Repository `add` 与显式 `commit` 必须发生在同一个 Unit of Work 中，Repository 不自行提交。
+3. `add` 或 `commit` 失败时异常向上传播，Unit of Work 回滚，调用方不能得到成功返回值。
+4. 新建保存不推进 Event 的持久化版本；版本 1 与对象身份保持不变。
+5. 新增 7 个聚焦测试；全量 281 个测试、Ruff、格式、mypy 与差异空白检查通过。
 
 ## 下一实现步骤
 
-本小节验收并推送后，下一小步接入 Repository 与 Unit of Work，设计 Event 的事务保存边界。
+本小节验收并推送后，下一小步把内存处理链与事务保存串成完整 application 创建用例；仍不接真实数据库。
 
 ## 会话恢复步骤
 

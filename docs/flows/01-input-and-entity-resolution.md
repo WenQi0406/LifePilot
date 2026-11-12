@@ -63,6 +63,10 @@ Alpha 0 采用保守结果契约：没有匹配证据时返回新建；同一用
 
 领域对象当前只实现严格的 `draft → active` 转换。application 在确认接纳条件成立后调用该转换，再通过 Repository 和 Unit of Work 保存；领域方法本身不查询数据库、不替代校验，也不提前推进持久化版本。重复激活或无效更新时间不会留下部分状态修改。
 
+Alpha 0 当前新增最小事务保存编排：只有内存处理结果为 `ACTIVATED` 时，application 才进入 Unit of Work，通过当前事务的 LifeObject Repository `add` Event，并在显式 `commit` 成功后返回同一对象。重复、待澄清、忽略和拒绝结果在进入事务前停止，不能误保存 draft 候选。
+
+Repository `add` 成功不等于事务提交成功。新增或提交失败时异常向上传播，由 Unit of Work 回滚且不返回成功；本次已修改的内存 Event 不得继续作为正式结果使用。当前只有 application Port 和测试替身，尚未实现 SQLAlchemy、PostgreSQL、真实跨表原子写入或提交结果不确定恢复。
+
 当前 application 的最小候选组装只使用可信 `user_id`、可选输入记录 ID、标题、系统时间和系统生成的 UUID 构造内存中的 draft Event；日期尚未进入该入口时保持 unknown。输入记录 ID 只用于来源追踪，不能由模型伪造，也不复制用户正文。该步骤不保存、不激活，也不是可以绕过本流程的正式创建入口。
 
 “下个月旅行”等输入保留 month 精度，不因缺少具体日期一直停在 draft；后续需要精确排期时再澄清。若新对象本身仍需用户决定才能成立，只保存候选快照和决策记录，返回待决定，不声称已经正式创建。

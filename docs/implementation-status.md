@@ -17,10 +17,10 @@
 - 当前阶段：从工程与领域基础建设转入首条端到端业务链路。
 - 当前发布目标：Alpha 0 — Event Inbox，验收进度 0 / 10。
 - V0.1 产品验收：`docs/mvp-scope.md` 的 27 条标准中，当前 0 条完成端到端验收；已有单元测试覆盖其中部分底层规则。
-- 当前工作区自动化结果：274 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 265 个测试。
+- 当前工作区自动化结果：281 个测试通过，Ruff、Ruff format、mypy 和差异空白检查通过；隔离验证环境保留 1 条 FastAPI／Starlette TestClient 第三方弃用警告。最近已提交业务切片的基线为 274 个测试。
 - 粗略估算：工程与领域基础约 20%～25%，用户可见能力约 5%～10%。该估算只用于规划，不替代可运行增量和验收证据。
 
-当前工作区已串联 Alpha 0 Event 内存处理链并通过全量检查和用户验收，等待提交与推送。下一小步接入 Repository 与 Unit of Work，设计事务保存边界。
+当前工作区已实现 Alpha 0 Event 的最小事务保存编排并通过全量检查和用户验收，等待提交与推送。下一小步将内存处理链与事务保存串成单一 application 创建用例。
 
 ## 当前可用能力
 
@@ -49,7 +49,8 @@
 | Alpha 0 Handler 输出范围 | 已验收：NONE 只接受精确 `NoneHandlerResult`；Task 等其他对象、扩展子类和其他路由级别均被拒绝；错误携带级别与实际类型；test_handler_output_scope.py | 只覆盖 Alpha 0 NONE；未实现其他级别输出契约、通用 Change Set、激活或持久化，提交状态以 Git 为准 |
 | Alpha 0 Event 接纳校验 | 已验收：保存建议中的 Event 必须在校验时仍为 draft、日期精度为 unknown、来源为用户输入；其他情况返回拒绝且不修改候选；忽略结果不进入校验；test_event_admission.py | 只覆盖 Alpha 0 最小 Event；不重复 domain 自身规则，未实现其他日期精度、跨对象冲突、持久化或完整 ValidationResult，提交状态以 Git 为准 |
 | Alpha 0 Event 激活编排 | 已验收：只有 PASSED 接纳结果可使用 Clock 调用 domain `activate()`；成功更新 active 与 UTC `updated_at`，保持 ID 和版本；拒绝、Clock 故障、无时区时间与重复激活不产生部分修改；test_event_activation.py | 已由内存用例调用；未接 Repository、Unit of Work、事务、版本推进或持久化，提交状态以 Git 为准 |
-| Alpha 0 Event 内存处理链 | 已验收：对象识别分支短路；NEW 候选固定经过 Router、Registry、Handler、输出范围、接纳与激活；五种业务终态具有统一结果；test_alpha0_event_processing.py | 未从 API 请求构造候选，未持久化 Event 或待澄清记录；无事务、幂等、完整错误映射、真实 LLM 和其他干预级别，提交状态以 Git 为准 |
+| Alpha 0 Event 内存处理链 | 已验收：对象识别分支短路；NEW 候选固定经过 Router、Registry、Handler、输出范围、接纳与激活；五种业务终态具有统一结果；test_alpha0_event_processing.py | 尚未与事务保存串成单一创建用例；无幂等、API、完整错误映射、真实 LLM 和其他干预级别，提交状态以 Git 为准 |
+| Alpha 0 Event 事务保存编排 | 已验收：只允许 ACTIVATED 结果进入 UoW；Repository add 与显式 commit 位于同一工作单元；新增和提交故障回滚并传播；test_event_persistence.py | 只有 application Port 与测试替身；未实现 SQLAlchemy、PostgreSQL、跨表原子写入、提交结果不确定恢复、幂等或正式创建 API，提交状态以 Git 为准 |
 
 公共时间处理已统一到 `lifepilot/domain/time_utils.py` 的 `normalize_utc_timestamp`；LifeObject 创建、改名及 Event 起止时间共同使用它。此次重构不改变产品规则。`test_time_utils.py` 覆盖无有效时区拒绝、UTC 与微秒保留、正负偏移跨年转换和重复标准化；不实现时区名称解析或自然语言日期处理。
 
@@ -98,6 +99,8 @@
 截至 Alpha 0 Event 激活编排的验收记录：新增 5 个聚焦测试，全量 265 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明通过结果驱动 domain 激活、拒绝结果不读取 Clock、基础设施与时间错误无部分修改、过时结果不能重复激活，不表示完整创建用例、事务或持久化已经实现。
 
 截至 Alpha 0 Event 内存处理链的验收记录：新增 9 个聚焦测试，全量 274 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境仍有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明五种业务终态、对象识别短路、固定 NEW 处理顺序、忽略与拒绝不读取 Clock，以及匹配、配置和 Clock 故障不被伪装成业务结果；不表示 Repository、事务、幂等、API 或真实数据库已经实现。
+
+截至 Alpha 0 Event 事务保存编排的验收记录：新增 7 个聚焦测试，全量 281 个测试通过，Ruff、格式、mypy 和差异空白检查通过；当前隔离验证环境仍有 1 条 FastAPI／Starlette TestClient 第三方弃用警告。测试证明只有 ACTIVATED 结果进入工作单元、Repository 新增与显式提交的顺序、四种非激活结果不打开事务，以及新增或提交故障会回滚并传播；不表示真实数据库事务、跨表原子写入、幂等或提交结果不确定恢复已经实现。
 
 ## 时间语义与当前边界
 

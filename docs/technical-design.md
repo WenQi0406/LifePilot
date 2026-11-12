@@ -770,6 +770,10 @@ Alpha 0 当前由 application use case `process_alpha0_event_candidate` 串联�
 
 `Alpha0EventProcessingResult` 将五种预期业务终态建模为显式结果，并用不变量限制每种终态能携带的 Event 或匹配对象 ID。匹配 Port、Registry、Clock 及领域失败不属于正常业务终态，继续以异常传播，避免故障被误报为重复、忽略或拒绝。结果外壳被冻结，但其中 Event 仍是可变对象；当前 use case 只完成内存编排，不包含 Repository、Unit of Work、事务、版本推进、幂等或 API 映射。
 
+Alpha 0 当前另以 `persist_activated_alpha0_event` 固定最小事务保存边界。函数只接受 `ACTIVATED` 处理结果；其他四种业务终态在进入 Unit of Work 前拒绝。合法结果在同一个工作单元内调用 `life_objects.add(event)` 和显式 `commit()`，只有提交正常返回后才把 Event 返回给调用方。新建对象保持版本 1，不调用更新用的 `save`，unknown 日期 Event 也不取得排期锁。
+
+Repository 新增或 Unit of Work 提交失败时，存储异常继续向上传播，退出工作单元时按契约回滚；application 不把失败包装成业务拒绝或成功结果。由于 Event 在提交前已于内存中激活，事务失败后调用方必须停止使用该对象并在新工作单元中重新处理，不能依赖数据库回滚恢复 Python 对象。当前测试只验证 Port 调用顺序和失败语义，不证明真实数据库的跨表原子性或提交结果不确定恢复。
+
 ### 6.8 Intervention Router 与 Handler Registry：已确认
 
 application 编排 LifeObject 候选、用户意图与必要上下文的处理：Router 判断介入深度，Registry 找到对应 Handler，Handler 生成候选，输出范围检查后进入确定性校验。
